@@ -1,0 +1,34 @@
+{
+  "summary": "Give your Dock a reflective Mavericks shelf or a dark iOS 6 shelf with app labels. Dock icons bounce when a banner arrives.",
+  "description": "Choose a Dock in **Settings → Mavericks Dock**. The Mavericks shelf has frosted glass and a light under each running app. The iOS 6 shelf puts app names over dark glass. Turn off **Show iOS 6 App Labels** to keep the reflections without names. Both use the icons already on your Home Screen.\n\n- **Reflections** move with the icon during a bounce. With Graviboard 0.1.1, all moving app and folder icons on the current page reflect as they approach the glass, even when Include Dock Icons is off. Widgets are excluded.\n- **Bounce on Banners** gives the matching app three smaller and smaller hops. Reduce Motion disables the animation.\n- Change styles, turn off reflections or bounces, or restore the system Dock without another respring.\n\nThe tweak draws the shelf locally and reads only the banner’s app identifier. No downloads or telemetry.",
+  "compatibility": "Rootless iOS 15–27 target. Compatibility beyond the test device is experimental.",
+  "devices": "arm64 and arm64e with a standard /var/jb bootstrap, Substrate-compatible hooks, and PreferenceLoader.",
+  "tested": "Both Dock styles and label settings checked with the 0.1.3 test build on an iPhone XS Max with iOS 18.7, ElleKit 1.2, and Graviboard 0.1.1. UIKit fixtures on iOS 17 and 27 passed with 20 page icons and four Dock icons. Live banner delivery and Graviboard motion remain unverified.",
+  "limitations": [
+    "Silent notifications and badge changes alone do not bounce. The app needs its own visible Dock icon.",
+    "SpringBoard changes can disable individual features. Floating iPad Docks, other injectors, and iOS 26 and 27 are unverified.",
+    "Graviboard integration depends on its snapshot layout. If a snapshot cannot be matched, the reflection hides until the icon returns."
+  ],
+  "knownIssues": [],
+  "project": "https://benjweaver.dev/projects/mavericks-dock",
+  "icon": "icons/dev.benjweaver.mavericksdock.png",
+  "header": "art/dev.benjweaver.mavericksdock/header.png",
+  "banner": "art/dev.benjweaver.mavericksdock/banner.png",
+  "tint": "#08778c",
+  "screenshots": [
+    {
+      "file": "screenshots/mavericks-dock-home.jpg",
+      "alt": "Mavericks on an iPhone XS Max running iOS 18.7. Camera, Photos, Safari, and Settings reflect in the frosted shelf, with a light under Settings."
+    },
+    {
+      "file": "screenshots/mavericks-dock-classic.jpg",
+      "alt": "The iOS 6 style on the same Home Screen, with white app names over a dark glass shelf."
+    },
+    {
+      "file": "screenshots/mavericks-dock-unlabeled.jpg",
+      "alt": "The same dark iOS 6 Dock with app labels hidden and reflections still visible."
+    }
+  ],
+  "source": "https://github.com/benjweaver/mavericks-dock",
+  "issues": "https://github.com/benjweaver/mavericks-dock/issues"
+}

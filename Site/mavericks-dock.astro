@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets'
+import classic from '../../assets/projects/mavericks-dock-classic.png'
+import mavericks from '../../assets/projects/mavericks-dock-glass.png'
+import unlabeled from '../../assets/projects/mavericks-dock-unlabeled.png'
+import { project } from '../../data/projects'
+import ProjectLayout from '../../layouts/ProjectLayout.astro'
+
+const tweak = project('Mavericks Dock')
+const source = 'https://apt.benjweaver.dev/'
+---
+
+<ProjectLayout
+  project={tweak}
+  facts={[
+    'Objective-C, Core Graphics, Theos, and Logos',
+    'Rootless iOS 15–27 target, arm64 and arm64e',
+    'Package ID dev.benjweaver.mavericksdock',
+  ]}
+  actions={[
+    {
+      label: 'Source on GitHub',
+      href: 'https://github.com/benjweaver/mavericks-dock',
+      icon: 'github',
+    },
+    { label: 'Add to Sileo', href: `sileo://source/${source}`, icon: 'download' },
+    { label: 'Add to Zebra', href: `zbra://sources/add/${source}`, icon: 'download' },
+    {
+      label: 'Package details',
+      href: `${source}depictions/dev.benjweaver.mavericksdock/`,
+      icon: 'arrow',
+    },
+  ]}
+>
+  <h2>Two glass shelves</h2>
+  <p>
+    The Mavericks Dock catches a reflection of each icon in frosted glass. A short light on the
+    front edge shows which apps are running. Switch to iOS 6 for a darker shelf with app names under
+    the icons. Turn off <strong>Show iOS 6 App Labels</strong> to hide the names while keeping the
+    reflections. Both styles keep your icon order, tap targets, and wallpaper.
+  </p>
+  <figure>
+    <Image src={mavericks} alt="Mavericks Dock with four reflections and a light below Settings" />
+    <Image
+      src={classic}
+      alt="iOS 6 style with Camera, Photos, Safari, and Settings labeled over dark glass"
+    />
+    <Image src={unlabeled} alt="The same iOS 6 Dock with labels hidden and reflections on" />
+    <figcaption>
+      Mavericks, iOS 6 with labels, and iOS 6 without labels on an iPhone XS Max running iOS 18.7.
+    </figcaption>
+  </figure>
+  <h2>When a banner arrives</h2>
+  <p>
+    A Dock app makes three diminishing hops when its banner appears. The reflection drops away as
+    the icon rises. The tweak checks the app identifier without reading the message. Silent updates,
+    badge changes, and apps inside folders don’t trigger a bounce. Reduce Motion turns bouncing off.
+  </p>
+  <h2>Using Graviboard</h2>
+  <p>
+    With <a href="/projects/graviboard">Graviboard</a>, every moving app or folder icon on the
+    current page can reflect in the glass. Drag one along the shelf and watch the reflection turn
+    with it. Move it away and the reflection fades. Include Dock Icons controls whether the Dock
+    icons join in. Bounces pause for icons under gravity. Widgets are excluded.
+  </p>
+  <h2>Install and configure</h2>
+  <p>
+    Add <a href={source}>apt.benjweaver.dev</a> in Sileo or Zebra, install Mavericks Dock, and
+    respring. Open <strong>Settings → Mavericks Dock</strong> to change the style, reflections, and
+    bounces. Turn off the main switch to restore the system Dock.
+  </p>
+  <p>
+    This build requires a standard rootless bootstrap, Substrate-compatible hooks, and
+    PreferenceLoader. The Dock’s appearance was checked on an iPhone XS Max running iOS 18.7 with
+    ElleKit and Graviboard 0.1.1 installed. UIKit fixtures on iOS 17 and 27 exercised 24 moving
+    icons. Live banner delivery and Graviboard motion still need separate checks. Other versions,
+    including iOS 26 and 27, and floating iPad Docks are experimental.
+  </p>
+</ProjectLayout>
+
+<style>
+  figure {
+    margin: 1.5rem 0;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    margin-bottom: 0.75rem;
+  }
+</style>

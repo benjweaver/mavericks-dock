@@ -1,0 +1,96 @@
+# Mavericks Dock
+
+A SpringBoard tweak for standard rootless jailbreaks. Choose the pale, angled
+OS X Mavericks shelf with running-app lights or the darker iOS 6 shelf with
+app names. Both reflect the current icon images. The tweak draws its glass
+locally, has no networking code or telemetry, and leaves SpringBoard in charge
+of layout and hit testing.
+
+Compare [Mavericks](Site/mavericks.png) and [iOS 6](Site/classic.png) on the
+[XS Max Home Screen](Depiction/screenshots/mavericks-dock-home.jpg), or see the
+[iOS 6 shelf without labels](Site/unlabeled.png). Visual references
+include the [Mavericks comparison](https://www.iclarified.com/images/news/41384/183763/183763.png)
+and [iPhone 5 Home Screen](https://www.ixbt.com/td/iphone-5-test/iphone5-screens/iphone5-screenshot.jpg).
+
+## Install and test
+
+Add [apt.benjweaver.dev](https://apt.benjweaver.dev/) in Sileo or Zebra,
+install **Mavericks Dock**, and respring. You can also download the rootless
+package from [GitHub Releases](https://github.com/benjweaver/mavericks-dock/releases).
+Open **Settings → Mavericks Dock**. Use **Show iOS 6 App Labels** to hide or
+show names independently of reflections. It defaults to on and has no effect on Mavericks. Changes apply
+when you return Home. Disable the main switch to restore the original
+background. To remove the tweak, uninstall Mavericks Dock and respring.
+If SpringBoard cannot stay up, disable tweak injection using the jailbreak’s
+safe mode, remove dev.benjweaver.mavericksdock, and respring.
+
+- Use a banner from an app with its own Dock icon. Only the request section
+  identifier is used. A badge update, an app inside a folder, or a silent
+  delivery does not trigger a bounce. Repeated banners during a bounce coalesce.
+  Check Reduce Motion, icon editing, dragging, and context menus.
+- With Graviboard 0.1.1, toggle **Include Dock Icons** and test both states.
+  Start gravity during a bounce. Move a Dock icon across and away from the
+  shelf, rotate it, then reset. Its reflection should fade and return. Check
+  both animated and immediate resets, with Hide Icon Labels on and off.
+- Try a layout change, opening a folder, locking, and returning Home.
+  Confirm that disabling the tweak restores the original Dock and tap targets.
+
+## Compatibility and limits
+
+Targets iOS 15 through 27 with the standard /var/jb layout, arm64 and arm64e,
+Substrate-compatible injection, and PreferenceLoader. Other bootstraps and
+injectors, floating iPad Docks, and private API changes need device testing.
+The package has a minimum firmware dependency of 15.0 and no upper bound.
+The Dock’s appearance was checked on an iPhone XS Max running iOS 18.7 with
+ElleKit 1.2 and Graviboard 0.1.1 installed. UIKit fixtures on iOS 17 and 27
+passed with 24 moving icons. Live banner delivery and Graviboard motion still
+need separate confirmation.
+
+The iOS 18.7 22H20 SpringBoardHome, SpringBoard, and UserNotificationsKit
+headers expose the Dock background, icon snapshot, process state, and banner
+selectors used here. Logos groups are registered individually at runtime.
+Unsupported layouts keep the system Dock. Horizontal shelves require room below
+the icon row. Labels are omitted if the available strip is too shallow.
+Running lights reflect the system process state, including suspended apps.
+
+Graviboard adds a sprite to GBPhysicsStageView immediately before setting
+the source icon’s alpha to zero. Every app and folder icon that enters gravity
+on the active page can reflect, even when the Dock itself stays still. Widgets
+are excluded. The tweak matches the original center to the
+sprite’s layer position, mirrors its presentation transform, and stops tracking
+after reset. A missing match hides the reflection. No Graviboard code or
+dependency is needed. A future change to its stage can break matching.
+
+## Build and validation
+
+Use Xcode, Theos with the iOS 16.5 SDK or compatible headers, ldid, dpkg, and
+xz. The Preferences stub is link-only. The device supplies the framework.
+
+```sh
+./scripts/build-packages.sh
+./scripts/check-package.sh
+shellcheck scripts/*.sh
+```
+
+The package check inspects the control fields, both architectures, deployment
+targets, ldid code directories, filter, bundle version, and preferences files.
+It does not validate device trust or runtime injection.
+
+Run scripts/test-ui.sh with SIMULATOR_ID set to a booted simulator. This installs
+and launches a temporary UIKit fixture named org.example.MavericksDockFixture.
+The fixture exercises the production renderer and motion handlers with stand-in
+icons and sprites. It cannot test Logos injection, actual banner routing, or
+SpringBoard’s private view hierarchy. Remove the test app after use.
+
+Run scripts/artwork.sh on macOS to regenerate artwork before packaging.
+To stage unpublished site changes, set APT_ROOT and SITE_ROOT to local checkouts
+with dependencies installed and run scripts/stage-sites.sh. It refuses to
+replace a different archive at an existing version. It builds the package index,
+copies back the generated native depiction, and runs the portfolio checks.
+After pushing the approved commit and tag, run scripts/release.sh with the
+version tag to publish and verify the GitHub asset. Promote the identical
+archive to APT only after the download matches.
+
+## License
+
+[GPL-3.0-or-later](LICENSE).

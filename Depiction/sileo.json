@@ -1,0 +1,158 @@
+{
+  "minVersion": "0.1",
+  "class": "DepictionTabView",
+  "headerImage": "https://apt.benjweaver.dev/art/dev.benjweaver.mavericksdock/header.png",
+  "tintColor": "#08778c",
+  "tabs": [
+    {
+      "tabname": "Details",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Choose a Dock in **Settings → Mavericks Dock**. The Mavericks shelf has frosted glass and a light under each running app. The iOS 6 shelf puts app names over dark glass. Turn off **Show iOS 6 App Labels** to keep the reflections without names. Both use the icons already on your Home Screen.\n\n- **Reflections** move with the icon during a bounce. With Graviboard 0.1.1, all moving app and folder icons on the current page reflect as they approach the glass, even when Include Dock Icons is off. Widgets are excluded.\n- **Bounce on Banners** gives the matching app three smaller and smaller hops. Reduce Motion disables the animation.\n- Change styles, turn off reflections or bounces, or restore the system Dock without another respring.\n\nThe tweak draws the shelf locally and reads only the banner’s app identifier. No downloads or telemetry.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionScreenshotsView",
+          "itemCornerRadius": 12,
+          "itemSize": "{160, 346}",
+          "screenshots": [
+            {
+              "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-home.jpg",
+              "accessibilityText": "Mavericks on an iPhone XS Max running iOS 18.7. Camera, Photos, Safari, and Settings reflect in the frosted shelf, with a light under Settings."
+            },
+            {
+              "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-classic.jpg",
+              "accessibilityText": "The iOS 6 style on the same Home Screen, with white app names over a dark glass shelf."
+            },
+            {
+              "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-unlabeled.jpg",
+              "accessibilityText": "The same dark iOS 6 Dock with app labels hidden and reflections still visible."
+            }
+          ]
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionHeaderView",
+          "title": "What it can't do",
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Silent notifications and badge changes alone do not bounce. The app needs its own visible Dock icon.\n- SpringBoard changes can disable individual features. Floating iPad Docks, other injectors, and iOS 26 and 27 are unverified.\n- Graviboard integration depends on its snapshot layout. If a snapshot cannot be matched, the reflection hides until the icon returns.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionHeaderView",
+          "title": "Details",
+          "useBottomMargin": true
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Version",
+          "text": "1.0.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Released",
+          "text": "2026-12-12"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Compatible",
+          "text": "Rootless iOS 15–27 target. Compatibility beyond the test device is experimental."
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Devices",
+          "text": "arm64 and arm64e with a standard /var/jb bootstrap, Substrate-compatible hooks, and PreferenceLoader."
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Tested on",
+          "text": "Both Dock styles and label settings checked with the 0.1.3 test build on an iPhone XS Max with iOS 18.7, ElleKit 1.2, and Graviboard 0.1.1. UIKit fixtures on iOS 17 and 27 passed with 20 page icons and four Dock icons. Live banner delivery and Graviboard motion remain unverified."
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Needs",
+          "text": "ElleKit or another tweak injector and PreferenceLoader"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Developer",
+          "text": "Ben Weaver"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Size",
+          "text": "408 KB installed"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Identifier",
+          "text": "dev.benjweaver.mavericksdock"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Versions here",
+          "text": "1.0.0"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Project page",
+          "action": "https://benjweaver.dev/projects/mavericks-dock",
+          "openExternal": true
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Source on GitHub",
+          "action": "https://github.com/benjweaver/mavericks-dock",
+          "openExternal": true
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Report an issue",
+          "action": "https://github.com/benjweaver/mavericks-dock/issues",
+          "openExternal": true
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Ben Weaver's repo",
+          "action": "https://apt.benjweaver.dev/",
+          "openExternal": true
+        }
+      ]
+    },
+    {
+      "tabname": "Changelog",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "1.0.0 · 2026-12-12",
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Mavericks Dock gives the iOS Home Screen a frosted OS X Mavericks shelf or a dark iOS 6 shelf. Open **Settings → Mavericks Dock** after installing and respringing.\n\n- See which apps are running with the Mavericks light bars, or show localized app names on the iOS 6 shelf.\n- Switch reflections and notification banner bounces on or off independently. Reduce Motion disables bouncing.\n- With Graviboard 0.1.1, moving app and folder icons can reflect as they cross the shelf, even when the Dock stays still.\n- Restore the system Dock with the main switch. The tweak runs locally without telemetry or asset downloads.\n\n### Compatibility\n\nRequires iOS 15 or later, a standard rootless jailbreak with Substrate-compatible injection, and PreferenceLoader. The package includes arm64 and arm64e.\n\nBoth styles and label settings were checked on an iPhone XS Max running iOS 18.7 with ElleKit 1.2. UIKit tests on iOS 17 and 27 exercised 24 moving icons. Live notification delivery and Graviboard motion still need device verification. Other jailbreaks, iOS versions, and floating iPad Docks are experimental.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        }
+      ]
+    }
+  ]
+}

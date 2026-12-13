@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>title</key>
+	<string>Mavericks Dock</string>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Appearance</string>
+			<key>footerText</key>
+			<string>Mavericks uses frosted glass and running app lights. The iOS 6 style uses dark glass with optional app labels. Changes apply when you return Home.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Mavericks Dock</string>
+			<key>key</key>
+			<string>Enabled</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Use iOS 6 Style</string>
+			<key>key</key>
+			<string>Classic</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<false/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Show iOS 6 App Labels</string>
+			<key>key</key>
+			<string>ShowLabels</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Icon Reflections</string>
+			<key>key</key>
+			<string>Reflections</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Notifications</string>
+			<key>footerText</key>
+			<string>Dock apps bounce when a notification banner arrives on the Home Screen. Silent updates and badge changes alone don’t trigger a bounce. Reduce Motion turns bouncing off.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Bounce on Banners</string>
+			<key>key</key>
+			<string>Bounce</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+	</array>
+</dict>
+</plist>
