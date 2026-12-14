@@ -45,7 +45,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- Silent notifications and badge changes alone do not bounce. The app needs its own visible Dock icon.\n- SpringBoard changes can disable individual features. Floating iPad Docks, other injectors, and iOS 26 and 27 are unverified.\n- Graviboard integration depends on its snapshot layout. If a snapshot cannot be matched, the reflection hides until the icon returns.",
+          "markdown": "- Silent notifications and badge changes alone do not bounce. The app needs its own visible Dock icon.\n- SpringBoard changes can disable individual features. Floating iPad Docks and other injectors need device testing.\n- Graviboard integration depends on its snapshot layout. If a snapshot cannot be matched, the reflection hides until the icon returns.",
           "useSpacing": true
         },
         {
@@ -59,12 +59,12 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.0.0"
+          "text": "1.0.1"
         },
         {
           "class": "DepictionTableTextView",
           "title": "Released",
-          "text": "2026-12-12"
+          "text": "2026-12-14"
         },
         {
           "class": "DepictionTableTextView",
@@ -79,7 +79,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Tested on",
-          "text": "Both Dock styles and label settings checked with the 0.1.3 test build on an iPhone XS Max with iOS 18.7, ElleKit 1.2, and Graviboard 0.1.1. UIKit fixtures on iOS 17 and 27 passed with 20 page icons and four Dock icons. Live banner delivery and Graviboard motion remain unverified."
+          "text": "Verified live on iOS 27.0 SpringBoard (Mavericks, iOS 6 Classic, and stock Liquid Glass restore) and on an iPhone XS Max running iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2. UIKit fixtures on iOS 17 and 27 passed with 20 page icons, four Dock icons, and iOS 26/27 Liquid Glass container handling."
         },
         {
           "class": "DepictionTableTextView",
@@ -104,7 +104,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Versions here",
-          "text": "1.0.0"
+          "text": "1.0.1, 1.0.0"
         },
         {
           "class": "DepictionSeparatorView"
@@ -139,6 +139,19 @@
       "tabname": "Changelog",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "1.0.1 · 2026-12-14",
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Full iOS 26 and iOS 27 Liquid Glass Dock compatibility: detect when `SBDockView.backgroundView` (`_glassView`) contains `SBDockIconListView`, place the shelf below it instead of hiding the container, clear the Liquid Glass effect via `_setBackground:nil`, hook `-[SBDockView _applyGlass]` to keep glass hidden across appearance changes, and restore the stock Liquid Glass cleanly when disabled.\n- Verified live on iOS 27.0 SpringBoard (both Mavericks and iOS 6 Classic styles plus stock restore) and on an iPhone XS Max running iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionHeaderView",
           "title": "1.0.0 · 2026-12-12",

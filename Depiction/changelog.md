@@ -1,3 +1,8 @@
+## 1.0.1 - 2026-12-14
+
+- Full iOS 26 and iOS 27 Liquid Glass Dock compatibility: detect when `SBDockView.backgroundView` (`_glassView`) contains `SBDockIconListView`, place the shelf below it instead of hiding the container, clear the Liquid Glass effect via `_setBackground:nil`, hook `-[SBDockView _applyGlass]` to keep glass hidden across appearance changes, and restore the stock Liquid Glass cleanly when disabled.
+- Verified live on iOS 27.0 SpringBoard (both Mavericks and iOS 6 Classic styles plus stock restore) and on an iPhone XS Max running iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2.
+
 ## 1.0.0 - 2026-12-12
 
 Mavericks Dock gives the iOS Home Screen a frosted OS X Mavericks shelf or a dark iOS 6 shelf. Open **Settings → Mavericks Dock** after installing and respringing.

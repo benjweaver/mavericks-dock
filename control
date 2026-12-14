@@ -1,6 +1,6 @@
 Package: dev.benjweaver.mavericksdock
 Name: Mavericks Dock
-Version: 1.0.0
+Version: 1.0.1
 Architecture: iphoneos-arm64
 Description: Give the Home Screen a reflective Mavericks or iOS 6 Dock.
  Bounce Dock icons when notification banners arrive. Change styles in Settings.

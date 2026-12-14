@@ -15,6 +15,15 @@
 %end
 %end
 
+%group Glass
+%hook SBDockView
+- (void)_applyGlass {
+    %orig;
+    MDDockGlassApplied((UIView *)self);
+}
+%end
+%end
+
 %group Floating
 %hook SBFloatingDockView
 - (void)layoutSubviews {
@@ -97,6 +106,9 @@ static BOOL MDVoidMethod(NSString *name, SEL selector, unsigned arguments) {
             });
         if (MDVoidMethod(@"SBDockView", @selector(layoutSubviews), 2)) {
             %init(Phone);
+        }
+        if (MDVoidMethod(@"SBDockView", NSSelectorFromString(@"_applyGlass"), 2)) {
+            %init(Glass);
         }
         if (MDVoidMethod(@"SBFloatingDockView", @selector(layoutSubviews), 2)) {
             %init(Floating);

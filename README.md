@@ -41,10 +41,12 @@ Targets iOS 15 through 27 with the standard /var/jb layout, arm64 and arm64e,
 Substrate-compatible injection, and PreferenceLoader. Other bootstraps and
 injectors, floating iPad Docks, and private API changes need device testing.
 The package has a minimum firmware dependency of 15.0 and no upper bound.
-The Dock’s appearance was checked on an iPhone XS Max running iOS 18.7 with
-ElleKit 1.2 and Graviboard 0.1.1 installed. UIKit fixtures on iOS 17 and 27
-passed with 24 moving icons. Live banner delivery and Graviboard motion still
-need separate confirmation.
+The Dock’s appearance was checked live on iOS 27.0 SpringBoard (Mavericks,
+iOS 6 Classic, and stock Liquid Glass restore) and on an iPhone XS Max running
+iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2 installed. UIKit fixtures on
+iOS 17 and 27 passed with 24 moving icons and iOS 26/27 Liquid Glass container
+handling. Live banner delivery and Graviboard motion still need separate
+confirmation.
 
 The iOS 18.7 22H20 SpringBoardHome, SpringBoard, and UserNotificationsKit
 headers expose the Dock background, icon snapshot, process state, and banner

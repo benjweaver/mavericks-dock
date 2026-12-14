@@ -5,6 +5,9 @@
 
 @interface NSObject (MDSpringBoard)
 - (UIView *)backgroundView;
+- (id)_background;
+- (void)_setBackground:(id)background;
+- (void)_applyGlass;
 - (UIView *)_iconImageView;
 - (UIImage *)iconImageSnapshot;
 - (id)icon;
@@ -26,7 +29,7 @@ static NSMapTable<UIView *, UIView *> *owners;
 // Only source views seen entering a Graviboard stage are tracked. Neither
 // the stage nor the source icons should be kept alive by this lookup.
 static NSMapTable<UIView *, UIView *> *pageSprites;
-static BOOL enabled, classic, showLabels, reflections, bounce;
+static BOOL enabled, classic, showLabels, reflections, bounce, restoringGlass;
 static char shelfKey, pendingKey;
 static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 
@@ -56,6 +59,9 @@ static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 - (void)trackMotion;
 - (void)updateMotion:(CADisplayLink *)sender;
 @property(nonatomic) BOOL wasHidden;
+@property(nonatomic) BOOL stockContainsIcons;
+@property(nonatomic) id savedBackground;
+@property(nonatomic) UIColor *savedBackgroundColor;
 @property(nonatomic, copy) NSArray<UIView *> *icons;
 @end
 
@@ -117,8 +123,26 @@ static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 }
 - (void)restore {
     [self stopMotion];
-    self.stock.hidden = self.wasHidden;
+    UIView *dock = self.superview;
+    UIView *stock = self.stock;
+    if (stock) {
+        if (self.stockContainsIcons) {
+            stock.backgroundColor = self.savedBackgroundColor;
+            if ([dock respondsToSelector:@selector(_applyGlass)]) {
+                restoringGlass = YES;
+                [dock _applyGlass];
+                restoringGlass = NO;
+            } else if (self.savedBackground && [stock respondsToSelector:@selector(_setBackground:)]) {
+                [stock _setBackground:self.savedBackground];
+            }
+        } else {
+            stock.hidden = self.wasHidden;
+        }
+    }
     self.stock = nil;
+    self.stockContainsIcons = NO;
+    self.savedBackground = nil;
+    self.savedBackgroundColor = nil;
     for (UIView *icon in self.icons) [icon.layer removeAnimationForKey:animationKey];
     for (UIView *icon in self.icons) [owners removeObjectForKey:icon];
     self.icons = nil;
@@ -329,6 +353,23 @@ static void addPageReflection(UIView *icon, UIView *sprite, MDShelf *shelf) {
     reflectIcon(icon,shelf,rect,sprite);
 }
 
+static void hideStockBackground(MDShelf *shelf) {
+    UIView *stock = shelf.stock;
+    if (!stock) return;
+    if (shelf.stockContainsIcons) {
+        if ([stock respondsToSelector:@selector(_background)]) {
+            id current = [stock _background];
+            if (current) shelf.savedBackground = current;
+        }
+        if ([stock respondsToSelector:@selector(_setBackground:)]) {
+            [stock _setBackground:nil];
+        }
+        stock.backgroundColor = nil;
+    } else {
+        stock.hidden = YES;
+    }
+}
+
 static void render(UIView *dock) {
     MDShelf *shelf = objc_getAssociatedObject(dock,&shelfKey);
     UIView *stock = [dock respondsToSelector:@selector(backgroundView)] ? [dock backgroundView] : nil;
@@ -340,7 +381,11 @@ static void render(UIView *dock) {
     NSMutableArray<UIView *> *icons = [NSMutableArray array];
     collectIcons(dock,icons,NSClassFromString(@"SBIconView"));
     CGRect row = CGRectNull;
-    for (UIView *icon in icons) row = CGRectUnion(row,imageRect(icon,dock));
+    BOOL containsIcons = NO;
+    for (UIView *icon in icons) {
+        row = CGRectUnion(row,imageRect(icon,dock));
+        if (!containsIcons && [icon isDescendantOfView:stock]) containsIcons = YES;
+    }
     CGRect bounds = dock.bounds;
     if (CGRectIsEmpty(row) || !CGRectIntersectsRect(row,bounds) ||
         row.size.height > bounds.size.height || bounds.size.width < bounds.size.height) {
@@ -362,13 +407,22 @@ static void render(UIView *dock) {
         shelf.contentMode = UIViewContentModeRedraw;
         objc_setAssociatedObject(dock,&shelfKey,shelf,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
-    if (shelf.stock != stock) {
+    if (shelf.stock != stock || shelf.stockContainsIcons != containsIcons || shelf.superview != dock) {
         [shelf restore];
         shelf.stock = stock;
-        shelf.wasHidden = stock.hidden;
-        [dock insertSubview:shelf aboveSubview:stock];
+        shelf.stockContainsIcons = containsIcons;
+        if (containsIcons) {
+            shelf.savedBackgroundColor = stock.backgroundColor;
+            if ([stock respondsToSelector:@selector(_background)]) {
+                shelf.savedBackground = [stock _background];
+            }
+            [dock insertSubview:shelf belowSubview:stock];
+        } else {
+            shelf.wasHidden = stock.hidden;
+            [dock insertSubview:shelf aboveSubview:stock];
+        }
     }
-    stock.hidden = YES;
+    hideStockBackground(shelf);
     for (UIView *old in shelf.icons) {
         if (![icons containsObject:old] && [owners objectForKey:old] == shelf) {
             [owners removeObjectForKey:old];
@@ -385,6 +439,14 @@ static void render(UIView *dock) {
     for (UIView *icon in icons) reflectIcon(icon,shelf,imageRect(icon,shelf),nil);
     for (UIView *icon in pageSprites.keyEnumerator) {
         addPageReflection(icon,[pageSprites objectForKey:icon],shelf);
+    }
+}
+
+void MDDockGlassApplied(UIView *dock) {
+    if (restoringGlass || !enabled || !dock) return;
+    MDShelf *shelf = objc_getAssociatedObject(dock, &shelfKey);
+    if (shelf && shelf.superview == dock && shelf.stock && shelf.stockContainsIcons) {
+        hideStockBackground(shelf);
     }
 }
 

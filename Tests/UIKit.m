@@ -34,6 +34,29 @@
 @end
 @implementation DockFixture @end
 
+@interface GlassBackgroundFixture : UIView
+@property(nonatomic) id mdGlassEffect;
+- (id)_background;
+- (void)_setBackground:(id)background;
+@end
+@implementation GlassBackgroundFixture
+- (id)_background { return self.mdGlassEffect; }
+- (void)_setBackground:(id)background { self.mdGlassEffect = background; }
+@end
+
+@interface GlassDockFixture : UIView
+@property(nonatomic) GlassBackgroundFixture *backgroundView;
+@property(nonatomic) NSInteger applyGlassCount;
+- (void)_applyGlass;
+@end
+@implementation GlassDockFixture
+- (void)_applyGlass {
+    self.applyGlassCount++;
+    [self.backgroundView _setBackground:@"LiquidGlass"];
+    MDDockGlassApplied(self);
+}
+@end
+
 @interface FixtureApp : UIResponder <UIApplicationDelegate>
 @end
 @implementation FixtureApp
@@ -227,7 +250,41 @@
         render(dock);
         assert(!dock.backgroundView.hidden && !shelf.superview);
     }
-    puts("PASS UIKit localized labels, spacing, native fallback, shelf, banner matching, 20 page icons, Graviboard handoff, rotation, fade, restore, and toggles");
+    // iOS 26/27 Liquid Glass Dock: backgroundView (_glassView) contains the
+    // dock icon list as a descendant, so hiding it would hide all dock icons.
+    GlassDockFixture *glassDock = [[GlassDockFixture alloc] initWithFrame:CGRectMake(0,300,402,120)];
+    [root addSubview:glassDock];
+    glassDock.backgroundView = [[GlassBackgroundFixture alloc] initWithFrame:CGRectMake(17,0,368,103)];
+    [glassDock addSubview:glassDock.backgroundView];
+    [glassDock _applyGlass];
+    assert([glassDock.backgroundView _background] != nil);
+    for (int i=0;i<2;i++) {
+        SBIconView *v = [[SBIconView alloc] initWithFrame:CGRectMake(108+i*88,20,64,64)];
+        v.name = @[@"Safari",@"Messages"][i];
+        v.tile = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"star.fill"]];
+        v.tile.frame = v.bounds;
+        [v addSubview:v.tile];
+        [glassDock.backgroundView addSubview:v];
+    }
+    [docks addObject:glassDock];
+    enabled = reflections = bounce = YES;
+    classic = NO;
+    render(glassDock);
+    MDShelf *glassShelf = objc_getAssociatedObject(glassDock,&shelfKey);
+    assert(glassShelf && glassShelf.superview == glassDock && glassShelf.stockContainsIcons);
+    assert(!glassDock.backgroundView.hidden && [glassDock.backgroundView _background] == nil);
+    assert([glassDock.subviews indexOfObject:glassShelf] < [glassDock.subviews indexOfObject:glassDock.backgroundView]);
+    assert(glassShelf.icons.count == 2 && glassShelf.subviews.count == 2);
+    NSInteger beforeApply = glassDock.applyGlassCount;
+    [glassDock _applyGlass];
+    assert(glassDock.applyGlassCount == beforeApply + 1);
+    assert([glassDock.backgroundView _background] == nil);
+    enabled = NO;
+    render(glassDock);
+    assert(!glassShelf.superview && !glassDock.backgroundView.hidden);
+    assert([glassDock.backgroundView _background] != nil);
+    assert(glassDock.applyGlassCount == beforeApply + 2);
+    puts("PASS UIKit localized labels, spacing, native fallback, shelf, iOS 26/27 glass container, banner matching, 20 page icons, Graviboard handoff, rotation, fade, restore, and toggles");
     fflush(stdout);
     exit(0);
 }
