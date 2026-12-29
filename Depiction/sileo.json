@@ -45,7 +45,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- Silent notifications and badge changes alone do not bounce. The app needs its own visible Dock icon.\n- SpringBoard changes can disable individual features. Floating iPad Docks and other injectors need device testing.\n- Graviboard integration depends on its snapshot layout. If a snapshot cannot be matched, the reflection hides until the icon returns.",
+          "markdown": "- Silent notifications and badge changes alone do not bounce. The app needs its own visible Dock icon.\n- The floating Dock still needs testing on a jailbroken iPad. SpringBoard changes and other injectors can affect individual features.\n- Graviboard integration depends on its snapshot layout. If a snapshot cannot be matched, the reflection hides until the icon returns.",
           "useSpacing": true
         },
         {
@@ -59,17 +59,17 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.0.1"
+          "text": "1.0.2"
         },
         {
           "class": "DepictionTableTextView",
           "title": "Released",
-          "text": "2026-12-14"
+          "text": "2026-12-29"
         },
         {
           "class": "DepictionTableTextView",
           "title": "Compatible",
-          "text": "Rootless iOS 15–27 target. Compatibility beyond the test device is experimental."
+          "text": "Targets rootless iOS and iPadOS 15–27. iPad support is experimental."
         },
         {
           "class": "DepictionTableTextView",
@@ -79,7 +79,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Tested on",
-          "text": "Verified live on iOS 27.0 SpringBoard (Mavericks, iOS 6 Classic, and stock Liquid Glass restore) and on an iPhone XS Max running iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2. UIKit fixtures on iOS 17 and 27 passed with 20 page icons, four Dock icons, and iOS 26/27 Liquid Glass container handling."
+          "text": "In the iPadOS 27.0 simulator, both styles worked in portrait and landscape, over an app, and with App Library. Disabling the tweak restored Liquid Glass. UIKit tests covered the older floating Dock layout. Previous iPhone checks included iOS 27.0 SpringBoard and an iPhone XS Max running iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2."
         },
         {
           "class": "DepictionTableTextView",
@@ -94,7 +94,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Size",
-          "text": "408 KB installed"
+          "text": "424 KB installed"
         },
         {
           "class": "DepictionTableTextView",
@@ -104,7 +104,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Versions here",
-          "text": "1.0.1, 1.0.0"
+          "text": "1.0.2, 1.0.1, 1.0.0"
         },
         {
           "class": "DepictionSeparatorView"
@@ -139,6 +139,19 @@
       "tabname": "Changelog",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "1.0.2 · 2026-12-29",
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "### Fixed\n\n- Both the Mavericks and iOS 6 shelves now fit the floating iPad Dock as recent apps change or you rotate the screen. The divider and App Library stay in place, including when you bring up the Dock over an app.\n- Turning off the tweak restores the iPad Dock’s original background and shadow.\n\n### Compatibility\n\nWe checked both styles in the iPadOS 27.0 simulator and tested the older Dock layout with a UIKit fixture. iPad support is experimental until tested on a jailbroken iPad.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionHeaderView",
           "title": "1.0.1 · 2026-12-14",

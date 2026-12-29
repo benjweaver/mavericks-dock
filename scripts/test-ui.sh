@@ -26,6 +26,7 @@ cat > "$app/Info.plist" <<'PLIST'
 }
 PLIST
 plutil -convert binary1 "$app/Info.plist"
+plutil -insert UIDeviceFamily -json '[1,2]' "$app/Info.plist"
 plutil -replace UIStatusBarHidden -bool YES "$app/Info.plist"
 plutil -replace UIViewControllerBasedStatusBarAppearance -bool NO "$app/Info.plist"
 xcrun --sdk iphonesimulator clang -target "$(uname -m)-apple-ios15.0-simulator" \

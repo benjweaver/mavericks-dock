@@ -5,6 +5,10 @@
 
 @interface NSObject (MDSpringBoard)
 - (UIView *)backgroundView;
+- (UIView *)mainPlatterView;
+- (UIView *)shadowView;
+- (UIView *)accessoryIconView;
+- (BOOL)isAccessoryIconViewVisible;
 - (id)_background;
 - (void)_setBackground:(id)background;
 - (void)_applyGlass;
@@ -55,6 +59,8 @@ static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 
 @interface MDShelf : UIView
 @property(nonatomic, weak) UIView *stock;
+@property(nonatomic, weak) UIView *shadow;
+@property(nonatomic) BOOL shadowWasHidden;
 @property(nonatomic) CADisplayLink *motion;
 - (void)trackMotion;
 - (void)updateMotion:(CADisplayLink *)sender;
@@ -121,6 +127,17 @@ static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
     }
     if (!moving) [self stopMotion];
 }
+- (void)updatePlatterShadow:(UIView *)platter {
+    // SpringBoard can replace the shadow image view without replacing the platter.
+    UIView *shadow = [platter respondsToSelector:@selector(shadowView)] ? [platter shadowView] : nil;
+    if (![shadow isKindOfClass:UIImageView.class] || shadow.superview != platter || shadow == self.stock) shadow = nil;
+    if (self.shadow != shadow) {
+        self.shadow.hidden = self.shadowWasHidden;
+        self.shadow = shadow;
+        self.shadowWasHidden = shadow.hidden;
+    }
+    if (shadow && !shadow.hidden) shadow.hidden = YES;
+}
 - (void)restore {
     [self stopMotion];
     UIView *dock = self.superview;
@@ -140,6 +157,7 @@ static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
         }
     }
     self.stock = nil;
+    [self updatePlatterShadow:nil];
     self.stockContainsIcons = NO;
     self.savedBackground = nil;
     self.savedBackgroundColor = nil;
@@ -285,8 +303,12 @@ static void reflectIcon(UIView *icon, MDShelf *shelf, CGRect rect, UIView *pageS
     strip.fromPage = pageSprite != nil;
     if (reflections) {
         UIImage *image = [icon respondsToSelector:@selector(iconImageSnapshot)] ? [icon iconImageSnapshot] : nil;
-        if (![image isKindOfClass:UIImage.class] && [icon respondsToSelector:@selector(_iconImageView)]) {
-            UIView *content = [icon _iconImageView];
+        if (![image isKindOfClass:UIImage.class]) {
+            UIView *content = [icon respondsToSelector:@selector(_iconImageView)] ? [icon _iconImageView] : nil;
+            // The App Library tile is a stack of small icons without a single image view.
+            UIView *dock = shelf.superview;
+            if (!content && [dock respondsToSelector:@selector(accessoryIconView)] &&
+                icon == [dock accessoryIconView]) content = icon;
             if ([content isKindOfClass:UIView.class] && !CGRectIsEmpty(content.bounds)) {
                 UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithBounds:content.bounds];
                 image = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
@@ -357,36 +379,52 @@ static void hideStockBackground(MDShelf *shelf) {
     UIView *stock = shelf.stock;
     if (!stock) return;
     if (shelf.stockContainsIcons) {
-        if ([stock respondsToSelector:@selector(_background)]) {
-            id current = [stock _background];
-            if (current) shelf.savedBackground = current;
-        }
-        if ([stock respondsToSelector:@selector(_setBackground:)]) {
+        id current = [stock respondsToSelector:@selector(_background)] ? [stock _background] : nil;
+        if (current && [stock respondsToSelector:@selector(_setBackground:)]) {
+            shelf.savedBackground = current;
             [stock _setBackground:nil];
         }
-        stock.backgroundColor = nil;
-    } else {
+        if (stock.backgroundColor) stock.backgroundColor = nil;
+    } else if (!stock.hidden) {
         stock.hidden = YES;
     }
 }
 
 static void render(UIView *dock) {
     MDShelf *shelf = objc_getAssociatedObject(dock,&shelfKey);
+    Class iconClass = NSClassFromString(@"SBIconView");
+    if (!enabled || !dock.window || !iconClass) {
+        [shelf restore];
+        return;
+    }
+    // The floating Dock can span the screen. Its platter owns the visible
+    // bounds and shadow. Older versions expose a material inside that platter.
+    // On Liquid Glass the platter itself carries the effect and the icon lists.
+    BOOL floating = [dock respondsToSelector:@selector(mainPlatterView)];
+    UIView *platter = floating ? [dock mainPlatterView] : nil;
     UIView *stock = [dock respondsToSelector:@selector(backgroundView)] ? [dock backgroundView] : nil;
-    if (!enabled || !dock.window || ![stock isKindOfClass:UIView.class] ||
-        stock.superview != dock || !NSClassFromString(@"SBIconView")) {
+    if (!stock && [platter respondsToSelector:@selector(backgroundView)]) stock = [platter backgroundView];
+    if (!stock) stock = platter;
+    UIView *anchor = floating ? platter : stock;
+    if (![anchor isKindOfClass:UIView.class] || anchor.superview != dock ||
+        ![stock isKindOfClass:UIView.class] || ![stock isDescendantOfView:anchor]) {
         [shelf restore];
         return;
     }
     NSMutableArray<UIView *> *icons = [NSMutableArray array];
-    collectIcons(dock,icons,NSClassFromString(@"SBIconView"));
+    collectIcons(dock,icons,iconClass);
+    if (floating && [dock respondsToSelector:@selector(isAccessoryIconViewVisible)] &&
+        ![dock isAccessoryIconViewVisible] && [dock respondsToSelector:@selector(accessoryIconView)]) {
+        UIView *accessory = [dock accessoryIconView];
+        if (accessory) [icons removeObjectIdenticalTo:accessory];
+    }
     CGRect row = CGRectNull;
     BOOL containsIcons = NO;
     for (UIView *icon in icons) {
         row = CGRectUnion(row,imageRect(icon,dock));
         if (!containsIcons && [icon isDescendantOfView:stock]) containsIcons = YES;
     }
-    CGRect bounds = dock.bounds;
+    CGRect bounds = floating ? [platter convertRect:platter.bounds toView:dock] : dock.bounds;
     if (CGRectIsEmpty(row) || !CGRectIntersectsRect(row,bounds) ||
         row.size.height > bounds.size.height || bounds.size.width < bounds.size.height) {
         [shelf restore];
@@ -413,15 +451,13 @@ static void render(UIView *dock) {
         shelf.stockContainsIcons = containsIcons;
         if (containsIcons) {
             shelf.savedBackgroundColor = stock.backgroundColor;
-            if ([stock respondsToSelector:@selector(_background)]) {
-                shelf.savedBackground = [stock _background];
-            }
-            [dock insertSubview:shelf belowSubview:stock];
         } else {
             shelf.wasHidden = stock.hidden;
-            [dock insertSubview:shelf aboveSubview:stock];
         }
+        if (floating || containsIcons) [dock insertSubview:shelf belowSubview:anchor];
+        else [dock insertSubview:shelf aboveSubview:anchor];
     }
+    [shelf updatePlatterShadow:platter];
     hideStockBackground(shelf);
     for (UIView *old in shelf.icons) {
         if (![icons containsObject:old] && [owners objectForKey:old] == shelf) {
@@ -432,7 +468,7 @@ static void render(UIView *dock) {
     shelf.icons = icons;
     for (UIView *icon in icons) [owners setObject:shelf forKey:icon];
     if (!bounce) for (UIView *icon in icons) [icon.layer removeAnimationForKey:animationKey];
-    CGFloat margin = classic ? 0 : MAX(0, MIN(8, (bounds.size.width-row.size.width)/2 - 12));
+    CGFloat margin = classic || floating ? 0 : MAX(0, MIN(8, (bounds.size.width-row.size.width)/2 - 12));
     shelf.frame = CGRectMake(bounds.origin.x+margin,top,bounds.size.width-2*margin,height);
     [shelf setNeedsDisplay];
     for (UIView *child in shelf.subviews) [child removeFromSuperview];

@@ -1,3 +1,14 @@
+## 1.0.2 - 2026-12-29
+
+### Fixed
+
+- Both the Mavericks and iOS 6 shelves now fit the floating iPad Dock as recent apps change or you rotate the screen. The divider and App Library stay in place, including when you bring up the Dock over an app.
+- Turning off the tweak restores the iPad Dock’s original background and shadow.
+
+### Compatibility
+
+We checked both styles in the iPadOS 27.0 simulator and tested the older Dock layout with a UIKit fixture. iPad support is experimental until tested on a jailbroken iPad.
+
 ## 1.0.1 - 2026-12-14
 
 - Full iOS 26 and iOS 27 Liquid Glass Dock compatibility: detect when `SBDockView.backgroundView` (`_glassView`) contains `SBDockIconListView`, place the shelf below it instead of hiding the container, clear the Liquid Glass effect via `_setBackground:nil`, hook `-[SBDockView _applyGlass]` to keep glass hidden across appearance changes, and restore the stock Liquid Glass cleanly when disabled.

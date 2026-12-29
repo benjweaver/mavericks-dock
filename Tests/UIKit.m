@@ -57,6 +57,157 @@
 }
 @end
 
+@interface FloatingPlatterFixture : GlassBackgroundFixture
+@property(nonatomic) UIImageView *shadowView;
+@end
+@implementation FloatingPlatterFixture @end
+
+@interface SBFloatingDockView : UIView
+@property(nonatomic) FloatingPlatterFixture *mainPlatterView;
+@property(nonatomic) UIView *accessoryIconView;
+@property(nonatomic, getter=isAccessoryIconViewVisible) BOOL accessoryIconViewVisible;
+@end
+@implementation SBFloatingDockView @end
+
+@interface LegacyFloatingDockFixture : SBFloatingDockView
+@property(nonatomic) UIView *backgroundView;
+@end
+@implementation LegacyFloatingDockFixture @end
+
+@interface GlassFloatingDockFixture : SBFloatingDockView
+@property(nonatomic) GlassBackgroundFixture *glassContainerView;
+@end
+@implementation GlassFloatingDockFixture @end
+
+static FloatingPlatterFixture *addPlatter(SBFloatingDockView *dock, CGRect frame) {
+    FloatingPlatterFixture *platter = [[FloatingPlatterFixture alloc] initWithFrame:frame];
+    platter.shadowView = [[UIImageView alloc] initWithFrame:CGRectInset(platter.bounds,-20,-20)];
+    [platter addSubview:platter.shadowView];
+    dock.mainPlatterView = platter;
+    [dock addSubview:platter];
+    return platter;
+}
+
+static void addDockList(UIView *parent, CGFloat x, NSString *name) {
+    UIView *list = [[UIView alloc] initWithFrame:CGRectMake(x,0,87.5,107)];
+    [parent addSubview:list];
+    SBIconView *icon = [[SBIconView alloc] initWithFrame:CGRectMake(19.5,19.5,68,68)];
+    icon.name = name;
+    icon.tile = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"star.fill"]];
+    icon.tile.frame = icon.bounds;
+    [icon addSubview:icon.tile];
+    [list addSubview:icon];
+}
+
+static MDShelf *checkFloatingShelf(SBFloatingDockView *dock) {
+    render(dock);
+    MDShelf *shelf = objc_getAssociatedObject(dock,&shelfKey);
+    assert(shelf.window && !shelf.userInteractionEnabled);
+    CGRect frame = [shelf convertRect:shelf.bounds toView:dock];
+    assert(frame.origin.x == dock.mainPlatterView.frame.origin.x);
+    assert(frame.size.width == dock.mainPlatterView.frame.size.width);
+    assert(CGRectGetMaxY(frame) == CGRectGetMaxY(dock.mainPlatterView.frame));
+    return shelf;
+}
+
+static void testFloatingDock(UIView *root) {
+    CGRect dockFrame = CGRectMake(0,300,834,115);
+    // Before Liquid Glass, the background lives in a decorative platter.
+    // The icon list remains a sibling even with just one pinned app.
+    LegacyFloatingDockFixture *legacy = [[LegacyFloatingDockFixture alloc] initWithFrame:dockFrame];
+    [root addSubview:legacy];
+    FloatingPlatterFixture *old = addPlatter(legacy,CGRectMake(364,0,107,107));
+    legacy.backgroundView = [[UIView alloc] initWithFrame:old.bounds];
+    [old addSubview:legacy.backgroundView];
+    addDockList(legacy,364,@"Mail");
+    classic = NO;
+    enabled = reflections = showLabels = YES;
+    MDShelf *shelf = checkFloatingShelf(legacy);
+    assert(shelf.icons.count == 1);
+    assert(old.hidden || (legacy.backgroundView.hidden && old.shadowView.hidden));
+    enabled = NO;
+    render(legacy);
+    assert(!shelf.superview && !old.hidden && !legacy.backgroundView.hidden && !old.shadowView.hidden);
+    [legacy removeFromSuperview];
+
+    // On iPadOS 27 the platter owns the glass. Its inner group contains
+    // pinned, recent, and utility lists. App Library supplies no snapshot.
+    GlassFloatingDockFixture *dock = [[GlassFloatingDockFixture alloc] initWithFrame:dockFrame];
+    [root addSubview:dock];
+    UIView *touch = [[UIView alloc] initWithFrame:CGRectMake(232,0,369.5,107)];
+    [dock addSubview:touch];
+    FloatingPlatterFixture *platter = addPlatter(dock,touch.frame);
+    [platter _setBackground:@"Glass"];
+    GlassBackgroundFixture *group = [[GlassBackgroundFixture alloc] initWithFrame:platter.bounds];
+    dock.glassContainerView = group;
+    [group _setBackground:@"Group"];
+    [platter insertSubview:group atIndex:0];
+    UIView *divider = [[UIView alloc] initWithFrame:CGRectMake(97,18.5,1,70)];
+    [group addSubview:divider];
+    addDockList(group,0,@"Mail");
+    addDockList(group,87.5,@"Music");
+    addDockList(group,175,@"Files");
+    SBIconView *library = [[SBIconView alloc] initWithFrame:CGRectMake(282,19.5,68,68)];
+    library.backgroundColor = UIColor.systemBlueColor;
+    dock.accessoryIconView = library;
+    dock.accessoryIconViewVisible = YES;
+    [group addSubview:library];
+    enabled = YES;
+    for (int style=0;style<2;style++) {
+        classic = style;
+        shelf = checkFloatingShelf(dock);
+        assert(!platter.hidden && ![platter _background] && platter.shadowView.hidden);
+        assert(!group.hidden && [[group _background] isEqual:@"Group"]);
+        assert(!divider.hidden && !touch.hidden);
+        assert([dock hitTest:[group convertPoint:library.center toView:dock] withEvent:nil] == library);
+        assert(shelf.subviews.count == 4 && [shelf.icons containsObject:library]);
+        for (MDReflection *strip in shelf.subviews) {
+            assert(strip.mirror.image);
+            if (strip.source != library) {
+                assert(strip.marker && [strip.marker isKindOfClass:UILabel.class] == classic);
+            }
+        }
+    }
+    dock.accessoryIconViewVisible = NO;
+    shelf = checkFloatingShelf(dock);
+    assert(shelf.subviews.count == 3 && ![shelf.icons containsObject:library]);
+    dock.accessoryIconViewVisible = YES;
+    // Resizing can replace just the shadow and reapply the system material.
+    UIImageView *oldShadow = platter.shadowView;
+    [oldShadow removeFromSuperview];
+    platter.shadowView = [UIImageView new];
+    [platter addSubview:platter.shadowView];
+    [platter _setBackground:@"NewAppearance"];
+    platter.frame = CGRectMake(188,4,457,107);
+    group.frame = platter.bounds;
+    checkFloatingShelf(dock);
+    assert(!oldShadow.hidden && platter.shadowView.hidden && ![platter _background]);
+    [platter removeFromSuperview];
+    FloatingPlatterFixture *replacement = addPlatter(dock,touch.frame);
+    replacement.shadowView.hidden = YES;
+    [replacement _setBackground:@"NewGlass"];
+    [replacement insertSubview:group atIndex:0];
+    group.frame = replacement.bounds;
+    shelf = checkFloatingShelf(dock);
+    assert([[platter _background] isEqual:@"NewAppearance"] && !platter.shadowView.hidden);
+    assert(![replacement _background]);
+    group.hidden = YES;
+    render(dock);
+    assert(!shelf.superview && [[replacement _background] isEqual:@"NewGlass"]);
+    group.hidden = NO;
+    shelf = checkFloatingShelf(dock);
+    replacement.frame = CGRectZero;
+    render(dock);
+    assert(!shelf.superview && [[replacement _background] isEqual:@"NewGlass"]);
+    replacement.frame = touch.frame;
+    shelf = checkFloatingShelf(dock);
+    enabled = NO;
+    render(dock);
+    assert(!shelf.superview && [[replacement _background] isEqual:@"NewGlass"]);
+    assert(replacement.shadowView.hidden && [[group _background] isEqual:@"Group"]);
+    [dock removeFromSuperview];
+}
+
 @interface FixtureApp : UIResponder <UIApplicationDelegate>
 @end
 @implementation FixtureApp
@@ -284,7 +435,8 @@
     assert(!glassShelf.superview && !glassDock.backgroundView.hidden);
     assert([glassDock.backgroundView _background] != nil);
     assert(glassDock.applyGlassCount == beforeApply + 2);
-    puts("PASS UIKit localized labels, spacing, native fallback, shelf, iOS 26/27 glass container, banner matching, 20 page icons, Graviboard handoff, rotation, fade, restore, and toggles");
+    testFloatingDock(root);
+    puts("PASS UIKit localized labels, spacing, native fallback, shelf, iOS 26/27 glass container, floating iPad Docks, banner matching, 20 page icons, Graviboard handoff, rotation, fade, restore, and toggles");
     fflush(stdout);
     exit(0);
 }

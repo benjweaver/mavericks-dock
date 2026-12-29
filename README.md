@@ -34,12 +34,16 @@ safe mode, remove dev.benjweaver.mavericksdock, and respring.
   both animated and immediate resets, with Hide Icon Labels on and off.
 - Try a layout change, opening a folder, locking, and returning Home.
   Confirm that disabling the tweak restores the original Dock and tap targets.
+- On iPad, rotate the screen, open an app outside the Dock, and bring up the
+  Dock over that app. The shelf should follow the width of the floating Dock
+  as recent apps change. Check that the divider stays visible, App Library
+  opens, and disabling the tweak restores the system background and shadow.
 
 ## Compatibility and limits
 
-Targets iOS 15 through 27 with the standard /var/jb layout, arm64 and arm64e,
-Substrate-compatible injection, and PreferenceLoader. Other bootstraps and
-injectors, floating iPad Docks, and private API changes need device testing.
+Targets iOS and iPadOS 15 through 27 with the standard /var/jb layout, arm64
+and arm64e, Substrate-compatible injection, and PreferenceLoader. Other
+bootstraps, injectors, and private API changes need device testing.
 The package has a minimum firmware dependency of 15.0 and no upper bound.
 The Dock’s appearance was checked live on iOS 27.0 SpringBoard (Mavericks,
 iOS 6 Classic, and stock Liquid Glass restore) and on an iPhone XS Max running
@@ -47,6 +51,13 @@ iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2 installed. UIKit fixtures on
 iOS 17 and 27 passed with 24 moving icons and iOS 26/27 Liquid Glass container
 handling. Live banner delivery and Graviboard motion still need separate
 confirmation.
+
+On iPad, the shelf follows the floating platter. SpringBoard keeps control of
+pinned and recent apps, App Library, and gestures. Both styles, rotation,
+the Dock over an app, and stock restoration were checked in the iPadOS 27.0
+simulator’s SpringBoard. The older, separate background was tested with a
+UIKit fixture. Installation and injection on a jailbroken iPad still need
+device verification.
 
 The iOS 18.7 22H20 SpringBoardHome, SpringBoard, and UserNotificationsKit
 headers expose the Dock background, icon snapshot, process state, and banner
@@ -78,10 +89,11 @@ The package check inspects the control fields, both architectures, deployment
 targets, ldid code directories, filter, bundle version, and preferences files.
 It does not validate device trust or runtime injection.
 
-Run scripts/test-ui.sh with SIMULATOR_ID set to a booted simulator. This installs
-and launches a temporary UIKit fixture named org.example.MavericksDockFixture.
-The fixture exercises the production renderer and motion handlers with stand-in
-icons and sprites. It cannot test Logos injection, actual banner routing, or
+Run scripts/test-ui.sh with SIMULATOR_ID set to a booted iPhone or iPad
+simulator. This installs and launches a temporary UIKit fixture named
+org.example.MavericksDockFixture. The fixture exercises the production
+renderer and motion handlers with stand-in icons, sprites, and both floating
+Dock layouts. It cannot test Logos injection, actual banner routing, or
 SpringBoard’s private view hierarchy. Remove the test app after use.
 
 Run scripts/artwork.sh on macOS to regenerate artwork before packaging.
