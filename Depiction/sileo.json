@@ -10,7 +10,7 @@
       "views": [
         {
           "class": "DepictionMarkdownView",
-          "markdown": "Choose a Dock in **Settings → Mavericks Dock**. The Mavericks shelf has frosted glass and a light under each running app. The iOS 6 shelf puts app names over dark glass. The Mavericks glass can also be dark or glassy: always, or to match dark mode or the style of your icons. Each style has its own switch for app names. Both use the icons already on your Home Screen.\n\n- **Reflections** move with the icon during a bounce. With Graviboard 0.1.1, all moving app and folder icons on the current page reflect as they approach the glass, even when Include Dock Icons is off. Widgets are excluded.\n- **Bounce on Banners** gives the matching app three smaller and smaller hops. Reduce Motion disables the animation.\n- **iOS 6 Font for All Icons** uses Helvetica Neue Bold for every app name, not just the ones in the Dock.\n- Change styles, turn off reflections or bounces, or restore the system Dock without another respring.\n\nThe tweak draws the shelf locally and reads only the banner’s app identifier. No downloads or telemetry.",
+          "markdown": "Choose a Dock in **Settings → Mavericks Dock**. The Mavericks shelf has frosted glass and a light under each running app. The iOS 6 shelf puts app names over dark glass. The Mavericks glass can also be dark or glassy: always, or to match dark mode or the style of your icons. Each style has its own switches for app names and running lights. Both use the icons already on your Home Screen.\n\n- **Reflections** move with the icon during a bounce. With Graviboard 0.1.1, all moving app and folder icons on the current page reflect as they approach the glass, even when Include Dock Icons is off. Widgets are excluded.\n- **Bounce on Banners** gives the matching app three smaller and smaller hops. Reduce Motion disables the animation.\n- **iOS 6 Font for All Icons** uses Helvetica Neue Bold for every app name, not just the ones in the Dock.\n- Change styles, turn off reflections, lights, or bounces, or restore the system Dock without another respring.\n\nThe tweak draws the shelf locally and reads only the banner’s app identifier. No downloads or telemetry.",
           "useSpacing": true
         },
         {
@@ -61,7 +61,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- Silent notifications and badge changes alone do not bounce. The app needs its own visible Dock icon.\n- The floating Dock still needs testing on a jailbroken iPad. SpringBoard changes and other injectors can affect individual features.\n- Graviboard integration depends on its snapshot layout. If a snapshot cannot be matched, the reflection hides until the icon returns.",
+          "markdown": "- Silent notifications and badge changes alone do not bounce. The app needs its own visible Dock icon.\n- A Dock at the side of the screen gets a flat glass panel without reflections or app names. It hasn’t been tested on a foldable iPhone.\n- The floating Dock still needs testing on a jailbroken iPad. SpringBoard changes and other injectors can affect individual features.\n- Graviboard integration depends on its snapshot layout. If a snapshot cannot be matched, the reflection hides until the icon returns.",
           "useSpacing": true
         },
         {
@@ -75,7 +75,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.1.0"
+          "text": "1.2.0"
         },
         {
           "class": "DepictionTableTextView",
@@ -95,7 +95,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Tested on",
-          "text": "The options added in 1.1.0 were checked in the iOS 27.0 simulator, in light and dark mode and with every icon style, and the glassy, tinted, and dark-icon ones on an iPhone 11 running iOS 27.4 beta. In the iPadOS 27.0 simulator, both styles worked in portrait and landscape, over an app, and with App Library. Disabling the tweak restored Liquid Glass. UIKit tests covered the older floating Dock layout. Previous iPhone checks included iOS 27.0 SpringBoard and an iPhone XS Max running iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2."
+          "text": "The switches for running lights in 1.2.0 were tried with both shelves on an iPhone 11 running iOS 27.4 beta, and Docks at the side or with several rows in the iOS 27.3 simulator and with UIKit tests. The options added in 1.1.0 were checked in the iOS 27.0 simulator, in light and dark mode and with every icon style, and the glassy, tinted, and dark-icon ones on an iPhone 11 running iOS 27.4 beta. In the iPadOS 27.0 simulator, both styles worked in portrait and landscape, over an app, and with App Library. Disabling the tweak restored Liquid Glass. UIKit tests covered the older floating Dock layout. Previous iPhone checks included iOS 27.0 SpringBoard and an iPhone XS Max running iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2."
         },
         {
           "class": "DepictionTableTextView",
@@ -110,7 +110,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Size",
-          "text": "444 KB installed"
+          "text": "464 KB installed"
         },
         {
           "class": "DepictionTableTextView",
@@ -120,7 +120,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Versions here",
-          "text": "1.1.0, 1.0.2, 1.0.1, 1.0.0"
+          "text": "1.2.0, 1.1.0, 1.0.2, 1.0.1, 1.0.0"
         },
         {
           "class": "DepictionSeparatorView"
@@ -155,6 +155,19 @@
       "tabname": "Changelog",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "1.2.0 · 2026-12-30",
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "### Added\n\n- A Dock at the side of the screen, as on a foldable iPhone, gets a flat glass panel like the one of a side Dock in OS X Mavericks. Its running lights are at the outer edge, and icons bounce toward the middle of the screen.\n- A Dock with several rows or columns of icons keeps its shelf. The shelf is under the lowest row, which has the reflections and names; the other rows have running lights.\n- A Dock without room below its icons gets the panel instead of no shelf.\n- **Mavericks Running Lights** turns the lights of the Mavericks shelf off, and **iOS 6 Running Lights** adds them to the iOS 6 shelf.\n\n### Fixed\n\n- On a foldable iPhone, the shelf follows the icon style of the display it is on.\n\n### Compatibility\n\nWe tried the switches for the running lights with both shelves on a jailbroken iPhone 11 running iOS 27.4 beta. The other changes were checked in SpringBoard in the iOS 27.3 simulator (foldable iPhone and iPad) and with UIKit tests. They haven't been tested on a foldable iPhone, or on a jailbroken iPad.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionHeaderView",
           "title": "1.1.0 · 2026-12-30",

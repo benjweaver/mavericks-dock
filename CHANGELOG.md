@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-30
 
 ### Added
 
@@ -15,7 +15,7 @@
 
 ### Compatibility
 
-Checked in SpringBoard in the iOS 27.3 simulator (foldable iPhone and iPad) and with the UIKit fixture. Not tested on a foldable iPhone.
+We tried the switches for the running lights with both shelves on a jailbroken iPhone 11 running iOS 27.4 beta. The other changes were checked in SpringBoard in the iOS 27.3 simulator (foldable iPhone and iPad) and with UIKit tests. They haven't been tested on a foldable iPhone, or on a jailbroken iPad.
 
 ## 1.1.0 - 2026-12-30
 
