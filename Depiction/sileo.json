@@ -22,16 +22,32 @@
           "itemSize": "{160, 346}",
           "screenshots": [
             {
+              "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-labels.jpg",
+              "accessibilityText": "The pale Mavericks shelf with app names in black and a light under Safari and Messages, which are running. iOS 27.0 simulator."
+            },
+            {
+              "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-dark.jpg",
+              "accessibilityText": "The dark Mavericks shelf with dark icons and white app names. iOS 27.0 simulator."
+            },
+            {
+              "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-glassy.jpg",
+              "accessibilityText": "The glassy Mavericks shelf with Clear icons. The wallpaper shows through the back of the shelf. iOS 27.0 simulator."
+            },
+            {
+              "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-tinted.jpg",
+              "accessibilityText": "The glassy Mavericks shelf with orange tinted icons. The shelf has the same orange along its edges. iOS 27.0 simulator."
+            },
+            {
+              "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-classic.jpg",
+              "accessibilityText": "The iOS 6 shelf with app names. Every app name on the Home Screen uses the bold iOS 6 font. iOS 27.0 simulator."
+            },
+            {
               "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-home.jpg",
               "accessibilityText": "Mavericks on an iPhone XS Max running iOS 18.7. Camera, Photos, Safari, and Settings reflect in the frosted shelf, with a light under Settings."
             },
             {
-              "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-classic.jpg",
-              "accessibilityText": "The iOS 6 style on the same Home Screen, with white app names over a dark glass shelf."
-            },
-            {
               "url": "https://apt.benjweaver.dev/screenshots/mavericks-dock-unlabeled.jpg",
-              "accessibilityText": "The same dark iOS 6 Dock with app labels hidden and reflections still visible."
+              "accessibilityText": "The iOS 6 shelf on the iPhone XS Max, with app names hidden and reflections still visible."
             }
           ]
         },

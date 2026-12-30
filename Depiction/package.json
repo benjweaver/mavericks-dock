@@ -17,16 +17,32 @@
   "tint": "#08778c",
   "screenshots": [
     {
+      "file": "screenshots/mavericks-dock-labels.jpg",
+      "alt": "The pale Mavericks shelf with app names in black and a light under Safari and Messages, which are running. iOS 27.0 simulator."
+    },
+    {
+      "file": "screenshots/mavericks-dock-dark.jpg",
+      "alt": "The dark Mavericks shelf with dark icons and white app names. iOS 27.0 simulator."
+    },
+    {
+      "file": "screenshots/mavericks-dock-glassy.jpg",
+      "alt": "The glassy Mavericks shelf with Clear icons. The wallpaper shows through the back of the shelf. iOS 27.0 simulator."
+    },
+    {
+      "file": "screenshots/mavericks-dock-tinted.jpg",
+      "alt": "The glassy Mavericks shelf with orange tinted icons. The shelf has the same orange along its edges. iOS 27.0 simulator."
+    },
+    {
+      "file": "screenshots/mavericks-dock-classic.jpg",
+      "alt": "The iOS 6 shelf with app names. Every app name on the Home Screen uses the bold iOS 6 font. iOS 27.0 simulator."
+    },
+    {
       "file": "screenshots/mavericks-dock-home.jpg",
       "alt": "Mavericks on an iPhone XS Max running iOS 18.7. Camera, Photos, Safari, and Settings reflect in the frosted shelf, with a light under Settings."
     },
     {
-      "file": "screenshots/mavericks-dock-classic.jpg",
-      "alt": "The iOS 6 style on the same Home Screen, with white app names over a dark glass shelf."
-    },
-    {
       "file": "screenshots/mavericks-dock-unlabeled.jpg",
-      "alt": "The same dark iOS 6 Dock with app labels hidden and reflections still visible."
+      "alt": "The iOS 6 shelf on the iPhone XS Max, with app names hidden and reflections still visible."
     }
   ],
   "source": "https://github.com/benjweaver/mavericks-dock",
