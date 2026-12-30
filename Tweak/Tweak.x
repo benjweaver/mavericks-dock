@@ -24,6 +24,16 @@
 %end
 %end
 
+// SpringBoard gives the Dock its glass again when light or dark mode changes.
+%group ModeGlass
+%hook SBDockView
+- (void)_updateBackgroundUserInterfaceStyle {
+    %orig;
+    MDDockGlassApplied((UIView *)self);
+}
+%end
+%end
+
 %group Floating
 %hook SBFloatingDockView
 - (void)layoutSubviews {
@@ -55,6 +65,23 @@
 - (void)setAlpha:(CGFloat)value {
     %orig;
     MDAlphaChanged((UIView *)self);
+}
+%end
+%end
+
+// Home Screen, folders, App Library, and Dock all ask their layout for this.
+%group Font
+%hook SBIconListGridLayout
+- (UIFont *)labelFontForContentSizeCategory:(NSString *)category options:(NSUInteger)options {
+    return MDLabelFont(%orig);
+}
+%end
+%end
+
+%group Insets
+%hook SBIconLabelImageParametersBuilder
++ (UIEdgeInsets)insetsForFont:(UIFont *)font {
+    return MDLabelInsets(font, %orig);
 }
 %end
 %end
@@ -104,11 +131,20 @@ static BOOL MDVoidMethod(NSString *name, SEL selector, unsigned arguments) {
                 (void)unused;
                 MDRefresh();
             });
+        // The names in the Dock keep the size of the other icons' names.
+        [NSNotificationCenter.defaultCenter addObserverForName:UIContentSizeCategoryDidChangeNotification
+            object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *unused) {
+                (void)unused;
+                MDLayoutDocks();
+            }];
         if (MDVoidMethod(@"SBDockView", @selector(layoutSubviews), 2)) {
             %init(Phone);
         }
         if (MDVoidMethod(@"SBDockView", NSSelectorFromString(@"_applyGlass"), 2)) {
             %init(Glass);
+        }
+        if (MDVoidMethod(@"SBDockView", NSSelectorFromString(@"_updateBackgroundUserInterfaceStyle"), 2)) {
+            %init(ModeGlass);
         }
         if (MDVoidMethod(@"SBFloatingDockView", @selector(layoutSubviews), 2)) {
             %init(Floating);
@@ -122,6 +158,24 @@ static BOOL MDVoidMethod(NSString *name, SEL selector, unsigned arguments) {
             method_getArgumentType(alpha, 2, type, sizeof(type));
             if (type[0] == 'd') {
                 %init(Visibility);
+            }
+        }
+        Method font = class_getInstanceMethod(NSClassFromString(@"SBIconListGridLayout"),
+            NSSelectorFromString(@"labelFontForContentSizeCategory:options:"));
+        if (font && method_getNumberOfArguments(font) == 4) {
+            char type[16];
+            method_getReturnType(font, type, sizeof(type));
+            if (type[0] == '@') {
+                %init(Font);
+            }
+        }
+        Method insets = class_getClassMethod(NSClassFromString(@"SBIconLabelImageParametersBuilder"),
+            NSSelectorFromString(@"insetsForFont:"));
+        if (insets && method_getNumberOfArguments(insets) == 3) {
+            char type[64];
+            method_getReturnType(insets, type, sizeof(type));
+            if (!strcmp(type, @encode(UIEdgeInsets))) {
+                %init(Insets);
             }
         }
         if (MDVoidMethod(@"SBApplication", NSSelectorFromString(@"_setInternalProcessState:"), 3)) {

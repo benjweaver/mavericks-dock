@@ -22,6 +22,7 @@
 - (NSString *)displayNameForLocation:(NSString *)location;
 - (NSString *)location;
 - (UIView *)labelView;
+- (UIFont *)labelFont;
 - (NSString *)applicationBundleID;
 - (BOOL)isEditing;
 - (BOOL)isDragging;
@@ -33,7 +34,7 @@ static NSMapTable<UIView *, UIView *> *owners;
 // Only source views seen entering a Graviboard stage are tracked. Neither
 // the stage nor the source icons should be kept alive by this lookup.
 static NSMapTable<UIView *, UIView *> *pageSprites;
-static BOOL enabled, classic, showLabels, reflections, bounce, restoringGlass;
+static BOOL enabled, classic, dark, darkModeOnly, showLabels, mavericksLabels, classicFont, reflections, bounce, restoringGlass;
 static char shelfKey, pendingKey;
 static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 
@@ -43,17 +44,18 @@ static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 @property(nonatomic) UIImageView *mirror;
 @property(nonatomic) BOOL fromPage;
 @property(nonatomic) CGFloat baseOffset;
-@property(nonatomic) UIView *marker;
+@property(nonatomic) UILabel *label;
+@property(nonatomic) UIView *light;
 - (void)refreshLight;
 @end
 
 @implementation MDReflection
 - (void)refreshLight {
-    if (classic || !self.marker) return;
+    if (!self.light) return;
     id model = [self.source respondsToSelector:@selector(icon)] ? [self.source icon] : nil;
     id app = [model respondsToSelector:@selector(application)] ? [model application] : nil;
     id state = [app respondsToSelector:@selector(processState)] ? [app processState] : nil;
-    self.marker.hidden = ![state respondsToSelector:@selector(isRunning)] || ![state isRunning];
+    self.light.hidden = ![state respondsToSelector:@selector(isRunning)] || ![state isRunning];
 }
 @end
 
@@ -71,10 +73,30 @@ static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 @property(nonatomic, copy) NSArray<UIView *> *icons;
 @end
 
+static MDStyle shelfStyle(UITraitCollection *traits) {
+    if (classic) return MDStyleClassic;
+    BOOL night = traits.userInterfaceStyle == UIUserInterfaceStyleDark;
+    return dark && (!darkModeOnly || night) ? MDStyleDarkMavericks : MDStyleMavericks;
+}
+
+// White with a shadow on dark glass, plain black on the pale one.
+static void colorLabel(UILabel *label, MDStyle style) {
+    BOOL pale = style == MDStyleMavericks;
+    label.textColor = pale ? UIColor.blackColor : UIColor.whiteColor;
+    label.shadowColor = pale ? nil : UIColor.blackColor;
+}
+
 @implementation MDShelf
 - (void)drawRect:(CGRect)rect {
     (void)rect;
-    MDGlass(UIGraphicsGetCurrentContext(), self.bounds, classic);
+    MDGlass(UIGraphicsGetCurrentContext(), self.bounds, shelfStyle(self.traitCollection));
+}
+- (void)traitCollectionDidChange:(UITraitCollection *)previous {
+    [super traitCollectionDidChange:previous];
+    MDStyle style = shelfStyle(self.traitCollection);
+    if (previous && shelfStyle(previous) == style) return;
+    [self setNeedsDisplay];
+    for (MDReflection *strip in self.subviews) colorLabel(strip.label, style);
 }
 - (void)stopMotion {
     [self.motion invalidate];
@@ -122,7 +144,7 @@ static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
         }
         strip.hidden = !icon || icon.hidden || (icon.alpha < .01 && !strip.sprite);
         strip.mirror.alpha = MDVisibility(dy, strip.bounds.size.height);
-        strip.marker.alpha = icon.alpha;
+        strip.label.alpha = strip.light.alpha = icon.alpha;
         strip.mirror.transform = MDMirrorPose(pose,dx,dy);
     }
     if (!moving) [self stopMotion];
@@ -212,7 +234,7 @@ static void syncReflection(MDReflection *strip) {
     if (strip.sprite) [icon.layer removeAnimationForKey:animationKey];
     MDShelf *shelf = (MDShelf *)strip.superview;
     if (strip.mirror && (strip.sprite || [icon.layer animationForKey:animationKey])) [shelf trackMotion];
-    strip.marker.alpha = icon.alpha;
+    strip.label.alpha = strip.light.alpha = icon.alpha;
     strip.hidden = icon.hidden || (icon.alpha < .01 && !strip.sprite);
 }
 
@@ -263,7 +285,27 @@ static NSString *dockTitle(UIView *icon) {
     return [name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
 }
 
-static UILabel *classicLabel(UIView *icon, MDShelf *shelf, CGRect rect, CGFloat depth) {
+UIFont *MDLabelFont(UIFont *stock) {
+    if (!classicFont || ![stock isKindOfClass:UIFont.class]) return stock;
+    return [UIFont fontWithName:@"HelveticaNeue-Bold" size:stock.pointSize] ?: stock;
+}
+
+// SpringBoard centers a label's shadow as if the font had even margins above and
+// below. Helvetica Neue's are not, which put the shadow 3 points too high.
+UIEdgeInsets MDLabelInsets(UIFont *font, UIEdgeInsets stock) {
+    if (!classicFont || ![font isKindOfClass:UIFont.class] ||
+        ![font.fontName isEqualToString:@"HelveticaNeue-Bold"]) return stock;
+    stock.top = stock.bottom = MIN(stock.top,stock.bottom);
+    return stock;
+}
+
+// The font of all other icons, whichever that is, so the Dock matches them.
+static UIFont *dockLabelFont(UIView *icon) {
+    UIFont *font = [icon respondsToSelector:@selector(labelFont)] ? [icon labelFont] : nil;
+    return [font isKindOfClass:UIFont.class] ? font : [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
+}
+
+static UILabel *newLabel(UIView *icon, MDShelf *shelf, CGRect rect, CGFloat depth) {
     if (depth < 15) return nil;
     NSString *name = dockTitle(icon);
     if (!name.length) return nil;
@@ -280,17 +322,15 @@ static UILabel *classicLabel(UIView *icon, MDShelf *shelf, CGRect rect, CGFloat 
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(x-half,0,half*2,depth)];
     label.text = name;
     label.textAlignment = NSTextAlignmentCenter;
-    UIFont *font = [UIFont fontWithName:@"HelveticaNeue-Bold" size:12];
-    label.font = font ?: [UIFont boldSystemFontOfSize:12];
+    label.font = dockLabelFont(icon);
     label.numberOfLines = 1;
     label.lineBreakMode = NSLineBreakByTruncatingTail;
     label.adjustsFontSizeToFitWidth = YES;
-    label.minimumScaleFactor = 10.0/12.0;
+    label.minimumScaleFactor = MIN(1, 10.0/label.font.pointSize);
     label.baselineAdjustment = UIBaselineAdjustmentAlignCenters;
-    label.textColor = UIColor.whiteColor;
     label.backgroundColor = UIColor.clearColor;
-    label.shadowColor = UIColor.blackColor;
     label.shadowOffset = CGSizeMake(0,1);
+    colorLabel(label,shelfStyle(shelf.traitCollection));
     return label;
 }
 
@@ -345,19 +385,21 @@ static void reflectIcon(UIView *icon, MDShelf *shelf, CGRect rect, UIView *pageS
         return;
     }
     CGFloat x = CGRectGetMidX(rect);
-    if (classic) {
-        if (showLabels) strip.marker = classicLabel(icon,shelf,rect,depth);
-    } else {
+    if (classic ? showLabels : mavericksLabels) {
+        strip.label = newLabel(icon,shelf,rect,depth);
+        if (strip.label) [strip addSubview:strip.label];
+    }
+    if (!classic) {
         UIView *bar = [[UIView alloc] initWithFrame:CGRectMake(x-5,depth,10,3)];
         bar.backgroundColor = UIColor.whiteColor;
         bar.layer.shadowColor = [UIColor colorWithRed:.65 green:.87 blue:1 alpha:1].CGColor;
         bar.layer.shadowOpacity = 1;
         bar.layer.shadowRadius = 4;
         bar.layer.shadowOffset = CGSizeZero;
-        strip.marker = bar;
+        strip.light = bar;
+        [strip addSubview:bar];
         [strip refreshLight];
     }
-    if (strip.marker) [strip addSubview:strip.marker];
     [shelf addSubview:strip];
     syncReflection(strip);
 }
@@ -506,6 +548,10 @@ static BOOL setting(CFStringRef key, BOOL fallback) {
     return valid ? value : fallback;
 }
 
+void MDLayoutDocks(void) {
+    for (UIView *dock in docks.allObjects) MDLayout(dock);
+}
+
 void MDRefresh(void) {
     if (!pageSprites) pageSprites = [NSMapTable weakToWeakObjectsMapTable];
     if (!owners) owners = [NSMapTable weakToWeakObjectsMapTable];
@@ -513,10 +559,20 @@ void MDRefresh(void) {
     CFPreferencesAppSynchronize(MDDomain);
     enabled = setting(CFSTR("Enabled"),YES);
     classic = setting(CFSTR("Classic"),NO);
+    dark = setting(CFSTR("DarkMavericks"),NO);
+    darkModeOnly = setting(CFSTR("DarkModeOnly"),NO);
     showLabels = setting(CFSTR("ShowLabels"),YES);
+    mavericksLabels = setting(CFSTR("MavericksLabels"),NO);
+    BOOL hadFont = classicFont;
+    classicFont = enabled && setting(CFSTR("ClassicFont"),NO);
     reflections = setting(CFSTR("Reflections"),YES);
     bounce = setting(CFSTR("Bounce"),YES);
-    for (UIView *dock in docks.allObjects) MDLayout(dock);
+    MDLayoutDocks();
+    // Every icon draws its name again when the text size changes, on all pages.
+    UIApplication *app = UIApplication.sharedApplication;
+    if (app && classicFont != hadFont) {
+        [NSNotificationCenter.defaultCenter postNotificationName:UIContentSizeCategoryDidChangeNotification object:app];
+    }
 }
 
 void MDBanner(NSString *identifier) {

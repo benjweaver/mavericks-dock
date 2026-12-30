@@ -17,9 +17,11 @@ and [iPhone 5 Home Screen](https://www.ixbt.com/td/iphone-5-test/iphone5-screens
 Add [apt.benjweaver.dev](https://apt.benjweaver.dev/) in Sileo or Zebra,
 install **Mavericks Dock**, and respring. You can also download the rootless
 package from [GitHub Releases](https://github.com/benjweaver/mavericks-dock/releases).
-Open **Settings → Mavericks Dock**. Use **Show iOS 6 App Labels** to hide or
-show names independently of reflections. It defaults to on and has no effect on Mavericks. Changes apply
-when you return Home. Disable the main switch to restore the original
+Open **Settings → Mavericks Dock**. **Mavericks Dock Labels** and **iOS 6 Dock
+Labels** show app names on each shelf, independently of reflections. **Dark
+Mavericks Shelf** makes the pale glass dark, and **Dark Only in Dark Mode** lets
+it follow the system. **iOS 6 Font for All Icons** changes the names everywhere.
+Changes apply when you return Home. Disable the main switch to restore the original
 background. To remove the tweak, uninstall Mavericks Dock and respring.
 If SpringBoard cannot stay up, disable tweak injection using the jailbreak’s
 safe mode, remove dev.benjweaver.mavericksdock, and respring.

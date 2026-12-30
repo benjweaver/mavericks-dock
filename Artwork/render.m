@@ -56,7 +56,7 @@ static void render(NSString *file, int width, int height, BOOL classic, BOOL ico
     if (icon) CGContextScaleCTM(c,1.15,1.15);
     int count = icon ? 3 : 4;
     double span = icon ? 320 : 362;
-    MDGlass(c,CGRectMake(-span/2,classic ? 0 : -5,span,classic ? 49 : 53),classic);
+    MDGlass(c,CGRectMake(-span/2,classic ? 0 : -5,span,classic ? 49 : 53),classic ? MDStyleClassic : MDStyleMavericks);
     for (int i=0;i<count;i++) {
         double x = (i-(count-1)*.5)*82;
         CGContextSaveGState(c);

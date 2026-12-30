@@ -3,10 +3,11 @@
 `mavericks-dock.js` is the shelf of Mavericks Dock as a JavaScript tweak for
 [Cyanide Terminus](https://github.com/kolbicz/Cyanide-terminus), for people
 without a jailbreak. It draws the Mavericks or the iOS 6 shelf, with
-reflections that follow the icons. Running lights, app labels, and banner
-bounces need code inside SpringBoard and are not included. The Mavericks style
-was checked on an iPhone 14 Pro Max with iOS 27.0.1, the iOS 6 style and
-turning it off only in the iOS 27.0 simulator. iPad is untested.
+reflections that follow the icons. Running lights and banner bounces need code
+inside SpringBoard and are not included. Version 1.0.0 of the script was checked
+on an iPhone 14 Pro Max with iOS 27.0.1. The options added in 1.1.0, the iOS 6
+style, and turning it off were checked in the iOS 27.0 simulator. iPad is
+untested.
 
 To install it, add this source in Cyanide's Sources tab, then install Mavericks
 Dock from it:
@@ -17,6 +18,12 @@ https://cyanide.benjweaver.dev/source.json
 
 Or open `mavericks-dock.js` in Cyanide's QuickLoader.
 
+- **Dark Mavericks Shelf** makes the pale glass dark. With **Dark Only in Dark
+  Mode** on as well, the shelf follows the system, also while Cyanide is closed.
+  The iOS 6 shelf is always dark.
+- Each style has its own switch for app names in the Dock. **iOS 6 Font for All
+  Icons** changes the names everywhere: Home Screen, folders, App Library, and
+  Dock. Apply again after changing the system's text size.
 - To turn it off, switch **Show the Shelf** off and apply again, or respring.
   Turning the whole tweak off in Cyanide doesn't undo it until a respring.
 - You can close Cyanide once the shelf shows. Cyanide keeps itself open for any

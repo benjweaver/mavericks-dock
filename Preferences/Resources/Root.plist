@@ -12,7 +12,7 @@
 			<key>label</key>
 			<string>Appearance</string>
 			<key>footerText</key>
-			<string>Mavericks uses frosted glass and running app lights. The iOS 6 style uses dark glass with optional app labels. Changes apply when you return Home.</string>
+			<string>Mavericks uses frosted glass and running app lights. Its glass can be dark, always or only while the system is in dark mode. The iOS 6 style is always dark. Each style has its own switch for app names in the Dock. The iOS 6 font changes the app names on the Home Screen, in folders, in App Library, and in the Dock. Changes apply when you return Home.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -46,13 +46,69 @@
 			<key>cell</key>
 			<string>PSSwitchCell</string>
 			<key>label</key>
-			<string>Show iOS 6 App Labels</string>
+			<string>Dark Mavericks Shelf</string>
+			<key>key</key>
+			<string>DarkMavericks</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<false/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Dark Only in Dark Mode</string>
+			<key>key</key>
+			<string>DarkModeOnly</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<false/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Mavericks Dock Labels</string>
+			<key>key</key>
+			<string>MavericksLabels</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<false/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>iOS 6 Dock Labels</string>
 			<key>key</key>
 			<string>ShowLabels</string>
 			<key>defaults</key>
 			<string>dev.benjweaver.mavericksdock.preferences</string>
 			<key>default</key>
 			<true/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>iOS 6 Font for All Icons</string>
+			<key>key</key>
+			<string>ClassicFont</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<false/>
 			<key>PostNotification</key>
 			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
 		</dict>

@@ -11,6 +11,7 @@
 @property(nonatomic) NSString *name;
 @property(nonatomic) NSString *localizedTitle;
 @property(nonatomic) UIView *labelView;
+@property(nonatomic) UIFont *labelFont;
 @end
 @implementation SBIconView
 - (id)icon { return self; }
@@ -164,7 +165,7 @@ static void testFloatingDock(UIView *root) {
         for (MDReflection *strip in shelf.subviews) {
             assert(strip.mirror.image);
             if (strip.source != library) {
-                assert(strip.marker && [strip.marker isKindOfClass:UILabel.class] == classic);
+                assert((strip.label != nil) == classic && (strip.light != nil) == !classic);
             }
         }
     }
@@ -234,6 +235,9 @@ static void testFloatingDock(UIView *root) {
 }
 - (void)run {
     MDRefresh();
+    // Whatever this simulator has saved.
+    dark = darkModeOnly = mavericksLabels = classicFont = NO;
+    showLabels = YES;
     UIView *root = self.window.rootViewController.view;
     DockFixture *dock = [[DockFixture alloc] initWithFrame:CGRectMake(0,300,390,110)];
     [root addSubview:dock];
@@ -256,10 +260,9 @@ static void testFloatingDock(UIView *root) {
         assert(dock.backgroundView.hidden && shelf.icons.count==4 && !shelf.userInteractionEnabled);
         MDReflection *strip = shelf.subviews.firstObject;
         SBIconView *icon = (SBIconView *)shelf.icons.firstObject;
-        assert(strip.mirror && strip.marker && !strip.marker.hidden);
-        assert([strip.marker isKindOfClass:UILabel.class] == classic);
+        assert(strip.mirror && (classic ? strip.label && !strip.light : strip.light && !strip.light.hidden && !strip.label));
         if (classic) {
-            assert([[(UILabel *)strip.marker text] isEqualToString:@"Chat"]);
+            assert([strip.label.text isEqualToString:@"Chat"]);
             icon.localizedTitle = @"  Cámara  ";
             SBIconView *wide = (SBIconView *)shelf.icons[1];
             wide.localizedTitle = @"A folder with a very long localized name";
@@ -271,8 +274,9 @@ static void testFloatingDock(UIView *root) {
             render(dock);
             CGFloat edge = 0;
             for (MDReflection *item in shelf.subviews) {
-                UILabel *label = (UILabel *)item.marker;
+                UILabel *label = item.label;
                 if (item.source == native) { assert(!label); continue; }
+                assert([label.font.familyName isEqualToString:[UIFont systemFontOfSize:12].familyName] && label.font.pointSize == 12);
                 assert(label.numberOfLines == 1 && label.lineBreakMode == NSLineBreakByTruncatingTail);
                 assert(CGColorGetAlpha(label.backgroundColor.CGColor) == 0);
                 assert(CGRectGetMinX(label.frame) > edge);
@@ -282,6 +286,22 @@ static void testFloatingDock(UIView *root) {
                 if (item.source == rtl) assert([label.text isEqualToString:rtl.localizedTitle]);
                 if (item.source == wide) assert(label.bounds.size.width > wide.bounds.size.width);
             }
+            // The Dock uses the font of the other icons, and only the switch changes theirs.
+            UIFont *stock = [UIFont systemFontOfSize:14 weight:UIFontWeightMedium];
+            assert(MDLabelFont(stock) == stock && !MDLabelFont(nil));
+            classicFont = YES;
+            assert([MDLabelFont(stock).fontName isEqualToString:@"HelveticaNeue-Bold"] && MDLabelFont(stock).pointSize == 14);
+            icon.labelFont = MDLabelFont(stock);
+            render(dock);
+            for (MDReflection *item in shelf.subviews) {
+                if (item.source == icon) assert([item.label.font isEqual:icon.labelFont]);
+            }
+            UIEdgeInsets uneven = UIEdgeInsetsMake(-3,-1,-9,-2), even = MDLabelInsets(icon.labelFont,uneven);
+            assert(even.top == -9 && even.bottom == -9 && even.left == -1 && even.right == -2);
+            assert(UIEdgeInsetsEqualToEdgeInsets(MDLabelInsets(stock,uneven),uneven));
+            classicFont = NO;
+            assert(UIEdgeInsetsEqualToEdgeInsets(MDLabelInsets(icon.labelFont,uneven),uneven));
+            icon.labelFont = nil;
             native.labelView.hidden = YES;
             icon.localizedTitle = wide.localizedTitle = rtl.localizedTitle = nil;
             render(dock);
@@ -290,18 +310,42 @@ static void testFloatingDock(UIView *root) {
         showLabels = NO;
         render(dock);
         for (MDReflection *entry in shelf.subviews) {
-            assert(entry.mirror && (classic ? !entry.marker : entry.marker != nil));
+            assert(entry.mirror && !entry.label && (entry.light != nil) == !classic);
         }
         classic = !style;
         render(dock);
         for (MDReflection *entry in shelf.subviews) {
-            assert(entry.mirror && (classic ? !entry.marker : entry.marker != nil));
+            assert(entry.mirror && !entry.label && (entry.light != nil) == !classic);
         }
+        // Mavericks names sit beside the lights, black on pale glass and white on
+        // dark, and follow the system only when asked to.
+        classic = NO;
+        mavericksLabels = YES;
+        for (int option=0;option<4;option++) {
+            dark = option & 1;
+            darkModeOnly = option & 2;
+            for (int mode=UIUserInterfaceStyleLight;mode<=UIUserInterfaceStyleDark;mode++) {
+                root.window.overrideUserInterfaceStyle = mode;
+                [root.window layoutIfNeeded];
+                BOOL night = dark && (!darkModeOnly || mode == UIUserInterfaceStyleDark);
+                if (mode == UIUserInterfaceStyleLight) render(dock);
+                assert(shelfStyle(shelf.traitCollection) == (night ? MDStyleDarkMavericks : MDStyleMavericks));
+                for (MDReflection *entry in shelf.subviews) {
+                    assert(entry.label && entry.light && CGRectGetMaxY(entry.label.frame) <= CGRectGetMinY(entry.light.frame));
+                    assert([entry.label.textColor isEqual:night ? UIColor.whiteColor : UIColor.blackColor]);
+                    assert((entry.label.shadowColor != nil) == night);
+                }
+            }
+        }
+        classic = YES;
+        assert(shelfStyle(shelf.traitCollection) == MDStyleClassic);
+        root.window.overrideUserInterfaceStyle = UIUserInterfaceStyleUnspecified;
+        dark = darkModeOnly = mavericksLabels = NO;
         classic = style;
         showLabels = YES;
         render(dock);
         strip = shelf.subviews.firstObject;
-        assert(strip.marker);
+        assert(classic ? strip.label != nil : strip.light != nil);
         MDBanner(@"Other");
         assert(![icon.layer animationForKey:animationKey]);
         MDBanner(@"Chat");
@@ -318,7 +362,7 @@ static void testFloatingDock(UIView *root) {
         sprite.transform = CGAffineTransformMake(0,1,-1,0,17,-5);
         [shelf updateMotion:nil];
         assert(CGAffineTransformEqualToTransform(strip.mirror.transform,CGAffineTransformMake(0,-1,-1,0,17,5)));
-        assert(strip.marker.alpha == 0);
+        assert((classic ? strip.label : strip.light).alpha == 0);
         sprite.transform = CGAffineTransformMakeTranslation(-30,-150);
         [shelf updateMotion:nil];
         assert(strip.mirror.alpha == 0);
@@ -328,7 +372,7 @@ static void testFloatingDock(UIView *root) {
         [stage removeFromSuperview];
         icon.alpha = 1;
         [shelf updateMotion:nil];
-        assert(strip.mirror.alpha == 1 && !strip.hidden && !shelf.motion && strip.marker.alpha == 1);
+        assert(strip.mirror.alpha == 1 && !strip.hidden && !shelf.motion && (classic ? strip.label : strip.light).alpha == 1);
         icon.alpha = 0;
         assert(strip.hidden);
         icon.alpha = 1;
@@ -358,7 +402,7 @@ static void testFloatingDock(UIView *root) {
         for (MDReflection *entry in shelf.subviews) {
             if (!entry.fromPage) continue;
             count++;
-            assert(!entry.hidden && entry.mirror.alpha == 1 && !entry.marker);
+            assert(!entry.hidden && entry.mirror.alpha == 1 && !entry.label && !entry.light);
             assert(fabs(entry.mirror.transform.tx-12) < .001 && fabs(entry.mirror.transform.ty) < .001);
             entry.sprite.transform = CGAffineTransformIdentity;
         }
@@ -394,7 +438,7 @@ static void testFloatingDock(UIView *root) {
         reflections = bounce = NO;
         render(dock);
         strip = shelf.subviews.firstObject;
-        assert(!strip.mirror && strip.marker);
+        assert(!strip.mirror && (classic ? strip.label != nil : strip.light != nil));
         MDBanner(@"Chat");
         assert(![icon.layer animationForKey:animationKey]);
         enabled = NO;

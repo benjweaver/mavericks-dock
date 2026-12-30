@@ -38,16 +38,18 @@ int main(void) {
     @autoreleasepool {
         // The slanted ends of a 400-point shelf, side by side. Between them the
         // glass is the same all the way, so the script stretches the middle.
-        print("mavericks", CGSizeMake(72, 56), ^(CGContextRef c) {
+        void (^ends)(CGContextRef, MDStyle) = ^(CGContextRef c, MDStyle style) {
             for (int end = 0; end < 2; end++) {
                 CGContextSaveGState(c);
                 CGContextClipToRect(c, CGRectMake(end * 36, 0, 36, 56));
-                MDGlass(c, CGRectMake(end * (72 - 400), 0, 400, 56), false);
+                MDGlass(c, CGRectMake(end * (72 - 400), 0, 400, 56), style);
                 CGContextRestoreGState(c);
             }
-        });
+        };
+        print("mavericks", CGSizeMake(72, 56), ^(CGContextRef c) { ends(c, MDStyleMavericks); });
+        print("darkMavericks", CGSizeMake(72, 56), ^(CGContextRef c) { ends(c, MDStyleDarkMavericks); });
         // The glare crosses the whole shelf, so this one is stretched whole.
-        print("classic", CGSizeMake(400, 50), ^(CGContextRef c) { MDGlass(c, CGRectMake(0, 0, 400, 50), true); });
+        print("classic", CGSizeMake(400, 50), ^(CGContextRef c) { MDGlass(c, CGRectMake(0, 0, 400, 50), MDStyleClassic); });
         void (^fade)(CGContextRef, CGFloat) = ^(CGContextRef c, CGFloat strength) {
             const CGFloat colors[] = { 0, 0, 0, strength, 0, 0, 0, 0 };
             CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
@@ -56,6 +58,8 @@ int main(void) {
             CGGradientRelease(gradient);
             CGColorSpaceRelease(space);
         };
+        print("opaque", CGSizeMake(1, 1), ^(CGContextRef c) { CGContextFillRect(c, CGRectMake(0, 0, 1, 1)); });
+        print("clear", CGSizeMake(1, 1), ^(CGContextRef c) { (void)c; });
         print("mavericksFade", CGSizeMake(1, 20), ^(CGContextRef c) { fade(c, .32); });
         print("classicFade", CGSizeMake(1, 20), ^(CGContextRef c) { fade(c, .24); });
     }
