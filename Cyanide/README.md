@@ -2,12 +2,13 @@
 
 `mavericks-dock.js` is the shelf of Mavericks Dock as a JavaScript tweak for
 [Cyanide Terminus](https://github.com/kolbicz/Cyanide-terminus), for people
-without a jailbreak. It draws the Mavericks or the iOS 6 shelf, with
-reflections that follow the icons. Running lights and banner bounces need code
-inside SpringBoard and are not included. Version 1.0.0 of the script was checked
-on an iPhone 14 Pro Max with iOS 27.0.1. The options added in 1.1.0, the iOS 6
-style, and turning it off were checked in the iOS 27.0 simulator. iPad is
-untested.
+without a jailbreak. It has the options of the jailbreak tweak: both shelves,
+reflections, running lights, app names, and icons that bounce for banners. A Dock
+at the side of the screen gets a flat glass panel.
+
+Version 1.0.0 of the script was checked on an iPhone 14 Pro Max with iOS 27.0.1.
+This one was checked in the simulator only: iPhone with iOS 27.0, and iPad and a
+foldable iPhone with 27.3.
 
 To install it, add this source in Cyanide's Sources tab, then install Mavericks
 Dock from it:
@@ -29,17 +30,35 @@ Or open `mavericks-dock.js` in Cyanide's QuickLoader.
 - Each style has its own switch for app names in the Dock. **iOS 6 Font for All
   Icons** changes the names everywhere: Home Screen, folders, App Library, and
   Dock. Apply again after changing the system's text size.
+- There are no names on a Dock at the side, or with less than 15 points below the
+  icons, as on a foldable iPhone.
+- A second row of icons needs a tweak that makes room for it. If there is none
+  below the icons, the Dock gets the flat panel.
+- Coming from version 1.1.0, respring once before applying this one.
 - To turn it off, switch **Show the Shelf** off and apply again, or respring.
   Turning the whole tweak off in Cyanide doesn't undo it until a respring.
 - You can close Cyanide once the shelf shows. Cyanide keeps itself open for any
-  script, but this one runs once and is done. The shelf goes away with a
-  respring or restart.
-- Don't use it together with a Cyanide build that has its own Mavericks Dock.
-- Cyanide stops a script after 15 seconds. Leave **Tweak apply speed** on
+  script, but this one runs once and is done. SpringBoard keeps the shelf up to
+  date by itself. It goes away with a respring or restart.
+- A Cyanide build with its own Mavericks Dock has the same shelf. The two take
+  each other's place.
+- On iPad and on a foldable iPhone, turn off Cyanide's Hide Dock Background first.
+  The script says so if it is on.
+- Cyanide stops a script after 15 seconds, and this one needs about 13 the first
+  time, or 14 with every option on. Leave **Tweak apply speed** on
   Fastest: the slower settings wait after every message.
 
 The source is in [cyanide-source](https://github.com/benjweaver/cyanide-source).
 After changing the script, copy it there and raise its `version`.
 
-The glass pictures in the script come from `Tweak/Glass.h`. After changing
-that file, run `./images.sh` and paste its output over them.
+## Changing it
+
+`mavericks-dock.js` is made from `source/` and from the built-in version of the same
+tweak in [this Cyanide fork](https://github.com/benjweaver/Cyanide-terminus), so
+the two do the same. Change those, then run this with the folder of the fork:
+
+```sh
+./build.py ../../Cyanide-terminus
+```
+
+`build.py` also draws the glass with `Tweak/Glass.h` (through `images.sh`).

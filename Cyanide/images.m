@@ -55,6 +55,14 @@ int main(void) {
         print("glassTint", CGSizeMake(72, 56), ^(CGContextRef c) { ends(c, MDStyleGlassy, true); });
         // The glare crosses the whole shelf, so this one is stretched whole.
         print("classic", CGSizeMake(400, 50), ^(CGContextRef c) { MDGlass(c, CGRectMake(0, 0, 400, 50), MDStyleClassic); });
+        // The panels of a Dock on the side. The corners stay, and the middle stretches.
+        CGSize panel = CGSizeMake(72, 48);
+        CGRect whole = { CGPointZero, panel };
+        print("mavericksSide", panel, ^(CGContextRef c) { MDPanel(c, whole, MDStyleMavericks); });
+        print("darkMavericksSide", panel, ^(CGContextRef c) { MDPanel(c, whole, MDStyleDarkMavericks); });
+        print("glassyMavericksSide", panel, ^(CGContextRef c) { MDPanel(c, whole, MDStyleGlassy); });
+        print("glassTintSide", panel, ^(CGContextRef c) { MDPanelTint(c, whole, 0, 0, 0); });
+        print("classicSide", panel, ^(CGContextRef c) { MDPanel(c, whole, MDStyleClassic); });
         void (^fade)(CGContextRef, CGFloat) = ^(CGContextRef c, CGFloat strength) {
             const CGFloat colors[] = { 0, 0, 0, strength, 0, 0, 0, 0 };
             CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();

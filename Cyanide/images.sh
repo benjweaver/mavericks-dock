@@ -1,6 +1,6 @@
 #!/bin/sh
-# Prints the "images" entries of mavericks-dock.js. Run it after changing
-# Tweak/Glass.h and paste the result over the old entries.
+# Prints the "images" entries of mavericks-dock.js, drawn with Tweak/Glass.h.
+# build.py runs it.
 set -eu
 cd "$(dirname "$0")"
 out="$(mktemp -d)"

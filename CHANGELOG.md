@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A Dock at the side of the screen, as on a foldable iPhone, gets a flat glass panel like the one of a side Dock in OS X Mavericks. Its running lights are at the outer edge, and icons bounce toward the middle of the screen.
+- A Dock with several rows or columns of icons keeps its shelf. The shelf is under the lowest row, which has the reflections and names; the other rows have running lights.
+- A Dock without room below its icons gets the panel instead of no shelf.
+
+### Fixed
+
+- On a foldable iPhone, the shelf follows the icon style of the display it is on.
+
+### Compatibility
+
+Checked in SpringBoard in the iOS 27.3 simulator (foldable iPhone and iPad) and with the UIKit fixture. Not tested on a foldable iPhone.
+
 ## 1.1.0 - 2026-12-30
 
 ### Added

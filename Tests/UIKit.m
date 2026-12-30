@@ -225,6 +225,94 @@ static void testFloatingDock(UIView *root) {
     [dock removeFromSuperview];
 }
 
+// A Dock that says where it is, as iOS 27's do.
+@interface EdgeDockFixture : DockFixture
+@property(nonatomic) NSUInteger dockEdge;
+@property(nonatomic) UIView *dockListView;
+@end
+@implementation EdgeDockFixture @end
+
+static EdgeDockFixture *edgeDock(UIView *root, CGRect frame, NSUInteger edge, const CGPoint *places, int count) {
+    EdgeDockFixture *dock = [[EdgeDockFixture alloc] initWithFrame:frame];
+    dock.dockEdge = edge;
+    dock.backgroundView = [[UIView alloc] initWithFrame:dock.bounds];
+    [dock addSubview:dock.backgroundView];
+    dock.dockListView = [[UIView alloc] initWithFrame:dock.bounds];
+    [dock addSubview:dock.dockListView];
+    for (int i=0;i<count;i++) {
+        SBIconView *icon = [[SBIconView alloc] initWithFrame:(CGRect){places[i],{60,60}}];
+        icon.name = [NSString stringWithFormat:@"App %d",i];
+        icon.tile = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"star.fill"]];
+        icon.tile.frame = icon.bounds;
+        [icon addSubview:icon.tile];
+        [dock.dockListView addSubview:icon];
+    }
+    [root addSubview:dock];
+    render(dock);
+    return dock;
+}
+
+static CGPoint lightCenter(MDShelf *shelf, NSUInteger index) {
+    MDReflection *strip = (MDReflection *)shelf.subviews[index];
+    return [strip.light.superview convertPoint:strip.light.center toView:shelf];
+}
+
+static void testPlaces(UIView *root) {
+    enabled = reflections = bounce = mavericksLabels = YES;
+    classic = NO;
+    // At the side: a panel around the icons, lights at the outer edge, no names or
+    // reflections, and jumps away from that edge.
+    CGPoint column[] = {{14,100},{14,180},{14,260}};
+    for (int left=0;left<2;left++) {
+        EdgeDockFixture *dock = edgeDock(root,CGRectMake(left ? 0 : 300,0,88,400),left ? UIRectEdgeLeft : UIRectEdgeRight,column,3);
+        MDShelf *shelf = objc_getAssociatedObject(dock,&shelfKey);
+        assert(shelf.flat && shelf.side && shelf.onLeft == left && dock.backgroundView.hidden);
+        assert(CGRectEqualToRect(shelf.frame,CGRectMake(2,88,84,244)) && shelf.subviews.count == 3);
+        for (MDReflection *strip in shelf.subviews) assert(!strip.mirror && !strip.label && strip.light);
+        assert(CGPointEqualToPoint(lightCenter(shelf,1),CGPointMake(left ? 3 : 81,122)));
+        [docks addObject:dock];
+        MDBanner(@"App 1");
+        CAKeyframeAnimation *jump = (id)[shelf.icons[1].layer animationForKey:animationKey];
+        assert([jump.keyPath isEqualToString:@"position.x"]);
+        assert(fabs([jump.values[1] doubleValue] - (left ? 32.4 : -32.4)) < .001);
+        // Turned, it is a shelf again.
+        dock.dockEdge = UIRectEdgeBottom;
+        dock.frame = CGRectMake(0,300,400,100);
+        for (NSUInteger i=0;i<3;i++) shelf.icons[i].frame = CGRectMake(40+i*110,14,60,60);
+        render(dock);
+        assert(!shelf.flat && shelf.superview == dock && ((MDReflection *)shelf.subviews[0]).mirror);
+        enabled = NO;
+        render(dock);
+        assert(!shelf.superview && !dock.backgroundView.hidden);
+        enabled = YES;
+        [dock removeFromSuperview];
+    }
+    // Two columns: the inner one has its lights beside its icons.
+    CGPoint columns[] = {{14,100},{94,100}};
+    EdgeDockFixture *wide = edgeDock(root,CGRectMake(0,0,168,400),UIRectEdgeRight,columns,2);
+    MDShelf *shelf = objc_getAssociatedObject(wide,&shelfKey);
+    assert(CGPointEqualToPoint(lightCenter(shelf,0),CGPointMake(76,42)));
+    assert(CGPointEqualToPoint(lightCenter(shelf,1),CGPointMake(161,42)));
+    [wide removeFromSuperview];
+    // Two rows: the shelf is under the lower one, where the names and reflections
+    // are. The upper one only has lights.
+    CGPoint rows[] = {{40,10},{140,10},{40,90}};
+    EdgeDockFixture *tall = edgeDock(root,CGRectMake(0,300,400,180),UIRectEdgeBottom,rows,3);
+    shelf = objc_getAssociatedObject(tall,&shelfKey);
+    assert(!shelf.flat && fabs(CGRectGetMinY(shelf.frame)+shelf.base-150) < .001);
+    MDReflection *upper = (MDReflection *)shelf.subviews[0], *lower = (MDReflection *)shelf.subviews[2];
+    assert(!upper.mirror && !upper.label && upper.light && lower.mirror && lower.label && lower.light);
+    assert(fabs(lightCenter(shelf,0).y+shelf.frame.origin.y-74) < .001);
+    [tall removeFromSuperview];
+    // No room under the icons: a panel, with lights just below them.
+    CGPoint low[] = {{40,14},{140,14}};
+    EdgeDockFixture *cramped = edgeDock(root,CGRectMake(0,300,400,76),UIRectEdgeBottom,low,2);
+    shelf = objc_getAssociatedObject(cramped,&shelfKey);
+    assert(shelf.flat && !shelf.side && CGPointEqualToPoint(lightCenter(shelf,0),CGPointMake(42,76)));
+    [cramped removeFromSuperview];
+    mavericksLabels = NO;
+}
+
 @interface FixtureApp : UIResponder <UIApplicationDelegate>
 @end
 @implementation FixtureApp
@@ -345,7 +433,7 @@ static void testFloatingDock(UIView *root) {
                 [root.window layoutIfNeeded];
                 BOOL night = dark && (!darkModeOnly || mode == UIUserInterfaceStyleDark);
                 if (mode == UIUserInterfaceStyleLight) render(dock);
-                assert(shelfStyle(shelf.traitCollection) == (night ? MDStyleDarkMavericks : MDStyleMavericks));
+                assert(shelfStyle(shelf) == (night ? MDStyleDarkMavericks : MDStyleMavericks));
                 for (MDReflection *entry in shelf.subviews) {
                     assert(entry.label && entry.light && CGRectGetMaxY(entry.label.frame) <= CGRectGetMinY(entry.light.frame));
                     assert([entry.label.textColor isEqual:night ? UIColor.whiteColor : UIColor.blackColor]);
@@ -376,10 +464,10 @@ static void testFloatingDock(UIView *root) {
         glassIconsOnly = NO;
         look.hasGlass = look.dark = NO;
         look.tintColor = nil;
-        assert(shelfStyle(shelf.traitCollection) == MDStyleGlassy);
+        assert(shelfStyle(shelf) == MDStyleGlassy);
         darkIconsOnly = glassy = NO;
         classic = YES;
-        assert(shelfStyle(shelf.traitCollection) == MDStyleClassic);
+        assert(shelfStyle(shelf) == MDStyleClassic);
         root.window.overrideUserInterfaceStyle = UIUserInterfaceStyleUnspecified;
         dark = darkModeOnly = mavericksLabels = NO;
         classic = style;
@@ -521,7 +609,8 @@ static void testFloatingDock(UIView *root) {
     assert([glassDock.backgroundView _background] != nil);
     assert(glassDock.applyGlassCount == beforeApply + 2);
     testFloatingDock(root);
-    puts("PASS UIKit localized labels, spacing, native fallback, shelf, iOS 26/27 glass container, floating iPad Docks, banner matching, 20 page icons, Graviboard handoff, rotation, fade, restore, and toggles");
+    testPlaces(root);
+    puts("PASS UIKit side Docks, several rows and columns, cramped Docks, localized labels, spacing, native fallback, shelf, iOS 26/27 glass container, floating iPad Docks, banner matching, 20 page icons, Graviboard handoff, rotation, fade, restore, and toggles");
     fflush(stdout);
     exit(0);
 }

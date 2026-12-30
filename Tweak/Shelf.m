@@ -33,6 +33,10 @@
 - (BOOL)isDark;
 - (BOOL)hasGlass;
 - (UIColor *)tintColor;
+- (NSUInteger)dockEdge;
+- (UIView *)dockListView;
+- (UIView *)userIconListView;
+- (id)homeScreenController;
 @end
 
 static NSHashTable<UIView *> *docks;
@@ -79,31 +83,44 @@ static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 @property(nonatomic, copy) NSArray<UIView *> *icons;
 @property(nonatomic) MDStyle style;
 @property(nonatomic) UIColor *glassTint;
+// A panel instead of a shelf, for a Dock at the side of the screen or one without
+// room below its icons.
+@property(nonatomic) BOOL flat;
+@property(nonatomic) BOOL side;
+@property(nonatomic) BOOL onLeft;
+@property(nonatomic) CGFloat base;
 - (void)updateStyle;
 @end
 
 // What the Home Screen's icons look like now: light, dark, clear, or tinted.
-// Nil before iOS 18, where icons have one look.
-static id iconAppearance(void) {
+// Nil before iOS 18, where icons have one look. A foldable iPhone has a Home
+// Screen of its own on each display.
+static id iconAppearance(UIView *view) {
+    UIScene *scene = view.window.windowScene;
+    id home = [scene respondsToSelector:@selector(homeScreenController)] ? [(id)scene homeScreenController] : nil;
+    if ([home respondsToSelector:@selector(iconManager)]) {
+        id own = [home iconManager];
+        if ([own respondsToSelector:@selector(iconImageAppearance)]) return [own iconImageAppearance];
+    }
     Class controllerClass = NSClassFromString(@"SBIconController");
     id controller = [controllerClass respondsToSelector:@selector(sharedInstance)] ? [controllerClass sharedInstance] : nil;
     id manager = [controller respondsToSelector:@selector(iconManager)] ? [controller iconManager] : nil;
     return [manager respondsToSelector:@selector(iconImageAppearance)] ? [manager iconImageAppearance] : nil;
 }
 
-static MDStyle shelfStyle(UITraitCollection *traits) {
+static MDStyle shelfStyle(UIView *shelf) {
     if (classic) return MDStyleClassic;
-    id icons = iconAppearance();
+    id icons = iconAppearance(shelf);
     if (glassy && (!glassIconsOnly || ([icons respondsToSelector:@selector(hasGlass)] && [icons hasGlass]))) return MDStyleGlassy;
-    BOOL night = traits.userInterfaceStyle == UIUserInterfaceStyleDark;
+    BOOL night = shelf.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
     if (darkIconsOnly && [icons respondsToSelector:@selector(isDark)]) night = [icons isDark];
     return dark && (night || !(darkModeOnly || darkIconsOnly)) ? MDStyleDarkMavericks : MDStyleMavericks;
 }
 
 // A glassy shelf takes the color of tinted icons.
-static UIColor *shelfTint(MDStyle style) {
+static UIColor *shelfTint(UIView *shelf, MDStyle style) {
     if (style != MDStyleGlassy) return nil;
-    id icons = iconAppearance();
+    id icons = iconAppearance(shelf);
     if (![icons respondsToSelector:@selector(hasGlass)] || ![icons hasGlass] ||
         ![icons respondsToSelector:@selector(tintColor)]) return nil;
     UIColor *tint = [icons tintColor];
@@ -129,10 +146,17 @@ static void colorLabel(UILabel *label, MDStyle style) {
 }
 - (void)drawRect:(CGRect)rect {
     (void)rect;
-    MDGlass(UIGraphicsGetCurrentContext(), self.bounds, self.style);
+    CGContextRef context = UIGraphicsGetCurrentContext();
+    if (self.flat && self.onLeft) {
+        CGContextTranslateCTM(context, self.bounds.size.width, 0);
+        CGContextScaleCTM(context, -1, 1);
+    }
+    if (self.flat) MDPanel(context, self.bounds, self.style);
+    else MDGlass(context, self.bounds, self.style);
     CGFloat red, green, blue;
     if ([self.glassTint getRed:&red green:&green blue:&blue alpha:NULL]) {
-        MDGlassTint(UIGraphicsGetCurrentContext(), self.bounds, red, green, blue);
+        if (self.flat) MDPanelTint(context, self.bounds, red, green, blue);
+        else MDGlassTint(context, self.bounds, red, green, blue);
     }
 }
 - (void)traitCollectionDidChange:(UITraitCollection *)previous {
@@ -152,8 +176,8 @@ static void colorLabel(UILabel *label, MDStyle style) {
     }
 }
 - (void)updateStyle {
-    MDStyle style = shelfStyle(self.traitCollection);
-    UIColor *tint = shelfTint(style);
+    MDStyle style = shelfStyle(self);
+    UIColor *tint = shelfTint(self,style);
     if (style == self.style && (tint == self.glassTint || [tint isEqual:self.glassTint])) return;
     self.style = style;
     self.glassTint = tint;
@@ -375,8 +399,9 @@ static UILabel *newLabel(UIView *icon, MDShelf *shelf, CGRect rect, CGFloat dept
     CGFloat x = CGRectGetMidX(rect);
     CGFloat half = MIN(x, CGRectGetWidth(shelf.bounds)-x) - 6;
     for (UIView *other in shelf.icons) {
-        if (other == icon) continue;
-        CGFloat distance = fabs(CGRectGetMidX(imageRect(other,shelf))-x);
+        CGRect place = imageRect(other,shelf);
+        if (other == icon || CGRectGetMaxY(place) <= CGRectGetMinY(rect)) continue;   // in a row above
+        CGFloat distance = fabs(CGRectGetMidX(place)-x);
         half = MIN(half, distance*.5 - 3);
     }
     half = floor(MIN(half, rect.size.width*.85));
@@ -399,7 +424,7 @@ static UILabel *newLabel(UIView *icon, MDShelf *shelf, CGRect rect, CGFloat dept
 // Clear and tinted icons are live glass. Their own snapshot holds the glass's raw
 // data, in the wrong colors, so this one comes from the screen.
 static UIImage *glassSnapshot(UIView *icon) {
-    id look = iconAppearance();
+    id look = iconAppearance(icon);
     if (![look respondsToSelector:@selector(hasGlass)] || ![look hasGlass]) return nil;
     UIView *source = [icon respondsToSelector:@selector(_iconImageView)] ? [icon _iconImageView] : nil;
     if (![source isKindOfClass:UIView.class] || !source.window || CGRectIsEmpty(source.bounds)) return nil;
@@ -410,7 +435,43 @@ static UIImage *glassSnapshot(UIView *icon) {
     }];
 }
 
+static void addLight(MDReflection *strip, CGRect frame) {
+    UIView *bar = [[UIView alloc] initWithFrame:frame];
+    bar.backgroundColor = UIColor.whiteColor;
+    bar.layer.shadowColor = [UIColor colorWithRed:.65 green:.87 blue:1 alpha:1].CGColor;
+    bar.layer.shadowOpacity = 1;
+    bar.layer.shadowRadius = 4;
+    bar.layer.shadowOffset = CGSizeZero;
+    strip.light = bar;
+    [strip addSubview:bar];
+    [strip refreshLight];
+}
+
+// An icon on a panel, or above another row of icons, only has a light: at the
+// outer edge of a Dock at the side, and otherwise just below the icon.
+static void lightIcon(UIView *icon, MDShelf *shelf, CGRect rect) {
+    if (classic) return;
+    CGFloat x = CGRectGetMidX(rect), y = CGRectGetMaxY(rect)+4;
+    if (shelf.side) {
+        CGFloat width = shelf.bounds.size.width;
+        y = CGRectGetMidY(rect);
+        if (shelf.onLeft) x = CGRectGetMinX(rect) < rect.size.width ? 3 : CGRectGetMinX(rect)-4;
+        else x = width-CGRectGetMinX(rect) < rect.size.width*2 ? width-3 : CGRectGetMaxX(rect)+4;
+    }
+    CGSize size = shelf.side ? CGSizeMake(3,10) : CGSizeMake(10,3);
+    MDReflection *strip = [[MDReflection alloc] initWithFrame:
+        CGRectMake(x-size.width/2,y-size.height/2,size.width,size.height)];
+    strip.source = icon;
+    addLight(strip,strip.bounds);
+    [shelf addSubview:strip];
+    syncReflection(strip);
+}
+
 static void reflectIcon(UIView *icon, MDShelf *shelf, CGRect rect, UIView *pageSprite) {
+    if (shelf.flat || CGRectGetMidY(rect)+rect.size.height <= shelf.base) {
+        lightIcon(icon,shelf,rect);
+        return;
+    }
     CGFloat available = CGRectGetHeight(shelf.bounds) - CGRectGetMaxY(rect);
     CGFloat depth = available - (classic ? 2 : 3);
     if (depth < 2) return;
@@ -466,27 +527,17 @@ static void reflectIcon(UIView *icon, MDShelf *shelf, CGRect rect, UIView *pageS
         strip.label = newLabel(icon,shelf,rect,depth);
         if (strip.label) [strip addSubview:strip.label];
     }
-    if (!classic) {
-        UIView *bar = [[UIView alloc] initWithFrame:CGRectMake(x-5,depth,10,3)];
-        bar.backgroundColor = UIColor.whiteColor;
-        bar.layer.shadowColor = [UIColor colorWithRed:.65 green:.87 blue:1 alpha:1].CGColor;
-        bar.layer.shadowOpacity = 1;
-        bar.layer.shadowRadius = 4;
-        bar.layer.shadowOffset = CGSizeZero;
-        strip.light = bar;
-        [strip addSubview:bar];
-        [strip refreshLight];
-    }
+    if (!classic) addLight(strip,CGRectMake(x-5,depth,10,3));
     [shelf addSubview:strip];
     syncReflection(strip);
 }
 
 static void addPageReflection(UIView *icon, UIView *sprite, MDShelf *shelf) {
-    if (!reflections || !shelf.window || sprite.window != shelf.window ||
+    if (!reflections || shelf.flat || !shelf.window || sprite.window != shelf.window ||
         !shelf.icons.count || [shelf.icons containsObject:icon]) return;
     // Widgets use a different snapshot geometry and have no app icon image.
     if (icon.bounds.size.width > 115 || icon.bounds.size.height > 130) return;
-    CGFloat baseline = CGRectGetMaxY(imageRect(shelf.icons.firstObject,shelf));
+    CGFloat baseline = shelf.base;
     CGSize size = imageRect(icon,shelf).size;
     if (size.width <= 0 || size.height <= 0) return;
     CGPoint rest = [sprite.superview convertPoint:sprite.layer.position toView:shelf];
@@ -544,17 +595,33 @@ static void render(UIView *dock) {
         if (!containsIcons && [icon isDescendantOfView:stock]) containsIcons = YES;
     }
     CGRect bounds = floating ? [platter convertRect:platter.bounds toView:dock] : dock.bounds;
-    if (CGRectIsEmpty(row) || !CGRectIntersectsRect(row,bounds) ||
-        row.size.height > bounds.size.height || bounds.size.width < bounds.size.height) {
+    if (CGRectIsEmpty(row) || !CGRectIntersectsRect(row,bounds)) {
         [shelf restore];
         return;
     }
-    CGFloat top = CGRectGetMaxY(row) - row.size.height * (classic ? .41 : .49);
-    CGFloat height = MIN(CGRectGetMaxY(bounds)-top, row.size.height*(classic ? .76 : .83));
-    if (height < CGRectGetMaxY(row)-top+6) {
-        [shelf restore];
-        return;
+    // The Dock's own icons can have more than one row. The shelf is under the lowest.
+    UIView *list = nil;
+    if ([dock respondsToSelector:@selector(userIconListView)]) list = [dock userIconListView];
+    else if ([dock respondsToSelector:@selector(dockListView)]) list = [dock dockListView];
+    CGRect mates = CGRectNull;
+    CGSize size = CGSizeZero;
+    for (UIView *icon in icons) {
+        if (list && ![icon isDescendantOfView:list]) continue;
+        CGRect image = imageRect(icon,dock);
+        if (CGRectIsNull(mates)) size = image.size;
+        mates = CGRectUnion(mates,image);
     }
+    if (CGRectIsNull(mates)) {
+        mates = row;
+        size = imageRect(icons.firstObject,dock).size;
+    }
+    NSUInteger edge = dock.bounds.size.height > dock.bounds.size.width ? UIRectEdgeRight : UIRectEdgeBottom;
+    if ([dock respondsToSelector:@selector(dockEdge)]) edge = [dock dockEdge];
+    BOOL side = edge == UIRectEdgeLeft || edge == UIRectEdgeRight;
+    CGFloat base = CGRectGetMaxY(mates);
+    CGFloat top = base - size.height * (classic ? .41 : .49);
+    CGFloat height = MIN(CGRectGetMaxY(bounds)-top, size.height*(classic ? .76 : .83));
+    BOOL flat = side || height < base-top+6;
     if (!shelf) {
         shelf = [[MDShelf alloc] init];
         shelf.opaque = NO;
@@ -587,10 +654,15 @@ static void render(UIView *dock) {
     shelf.icons = icons;
     for (UIView *icon in icons) [owners setObject:shelf forKey:icon];
     if (!bounce) for (UIView *icon in icons) [icon.layer removeAnimationForKey:animationKey];
+    shelf.side = side;
+    shelf.onLeft = edge == UIRectEdgeLeft;
+    shelf.flat = flat;
     CGFloat margin = classic || floating ? 0 : MAX(0, MIN(8, (bounds.size.width-row.size.width)/2 - 12));
-    shelf.frame = CGRectMake(bounds.origin.x+margin,top,bounds.size.width-2*margin,height);
-    shelf.style = shelfStyle(shelf.traitCollection);
-    shelf.glassTint = shelfTint(shelf.style);
+    if (!flat) shelf.frame = CGRectMake(bounds.origin.x+margin,top,bounds.size.width-2*margin,height);
+    else shelf.frame = floating ? bounds : CGRectInset(mates,-12,-12);
+    shelf.base = base - shelf.frame.origin.y;
+    shelf.style = shelfStyle(shelf);
+    shelf.glassTint = shelfTint(shelf,shelf.style);
     [shelf setNeedsDisplay];
     for (UIView *child in shelf.subviews) [child removeFromSuperview];
     for (UIView *icon in icons) reflectIcon(icon,shelf,imageRect(icon,shelf),nil);
@@ -675,8 +747,10 @@ void MDBanner(NSString *identifier) {
                 ([icon respondsToSelector:@selector(isDragging)] && [icon isDragging]) ||
                 ([icon respondsToSelector:@selector(isShowingContextMenu)] && [icon isShowingContextMenu]) ||
                 [icon.layer animationForKey:animationKey]) continue;
-            CGFloat rise = MIN(36, icon.bounds.size.height*.54);
-            CAKeyframeAnimation *jump = [CAKeyframeAnimation animationWithKeyPath:@"position.y"];
+            // Away from the edge of the screen: up, or to the inside from the side.
+            CGFloat rise = MIN(36, icon.bounds.size.height*.54) * (shelf.side && shelf.onLeft ? -1 : 1);
+            CAKeyframeAnimation *jump = [CAKeyframeAnimation animationWithKeyPath:
+                shelf.side ? @"position.x" : @"position.y"];
             jump.additive = YES;
             jump.values = @[@0,@(-rise),@0,@(-rise*.44),@0,@(-rise*.15),@0];
             jump.keyTimes = @[@0,@.23,@.46,@.62,@.78,@.89,@1];

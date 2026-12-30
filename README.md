@@ -70,8 +70,11 @@ device verification.
 The iOS 18.7 22H20 SpringBoardHome, SpringBoard, and UserNotificationsKit
 headers expose the Dock background, icon snapshot, process state, and banner
 selectors used here. Logos groups are registered individually at runtime.
-Unsupported layouts keep the system Dock. Horizontal shelves require room below
-the icon row. Labels are omitted if the available strip is too shallow.
+A Dock at the side of the screen, or one without room below its icons, gets a
+flat glass panel with running lights, but no reflections or names. With several
+rows of icons, the shelf is under the lowest row, and the other rows have running
+lights only. Unsupported layouts keep the system Dock. Labels are omitted if the
+available strip is too shallow.
 Running lights reflect the system process state, including suspended apps.
 
 Graviboard adds a sprite to GBPhysicsStageView immediately before setting
