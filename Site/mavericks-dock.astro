@@ -1,7 +1,11 @@
 ---
 import { Image } from 'astro:assets'
 import classic from '../../assets/projects/mavericks-dock-classic.png'
+import dark from '../../assets/projects/mavericks-dock-dark.png'
 import mavericks from '../../assets/projects/mavericks-dock-glass.png'
+import glassy from '../../assets/projects/mavericks-dock-glassy.png'
+import labels from '../../assets/projects/mavericks-dock-labels.png'
+import tinted from '../../assets/projects/mavericks-dock-tinted.png'
 import unlabeled from '../../assets/projects/mavericks-dock-unlabeled.png'
 import { project } from '../../data/projects'
 import ProjectLayout from '../../layouts/ProjectLayout.astro'
@@ -36,19 +40,46 @@ const source = 'https://apt.benjweaver.dev/'
   <p>
     The Mavericks Dock catches a reflection of each icon in frosted glass. A short light on the
     front edge shows which apps are running. Switch to iOS 6 for a darker shelf with app names under
-    the icons. Turn off <strong>Show iOS 6 App Labels</strong> to hide the names while keeping the
-    reflections. Both styles keep your icon order, tap targets, and wallpaper.
+    the icons. Both styles keep your icon order, tap targets, and wallpaper.
   </p>
   <figure>
     <Image src={mavericks} alt="Mavericks Dock with four reflections and a light below Settings" />
     <Image
       src={classic}
-      alt="iOS 6 style with Camera, Photos, Safari, and Settings labeled over dark glass"
+      alt="iOS 6 style with Safari, Messages, Photos, and Maps labeled in bold over dark glass"
     />
-    <Image src={unlabeled} alt="The same iOS 6 Dock with labels hidden and reflections on" />
+    <Image src={unlabeled} alt="An iOS 6 Dock with labels hidden and reflections on" />
     <figcaption>
-      Mavericks, iOS 6 with labels, and iOS 6 without labels on an iPhone XS Max running iOS 18.7.
+      Mavericks, iOS 6 with app names, and iOS 6 without them. The first and last are from an iPhone
+      XS Max running iOS 18.7, and the middle one is from the iOS 27.0 simulator.
     </figcaption>
+  </figure>
+  <h2>Dark, glassy, or tinted</h2>
+  <p>
+    The Mavericks glass can be dark all the time, only in dark mode, or only with dark icons. It can
+    also be glassy, so the wallpaper shows through the back of the shelf. The glassy shelf takes the
+    color of tinted icons, and it can stay on or appear only while your icons are Clear or Tinted.
+    The shelf changes along with your icons.
+  </p>
+  <figure>
+    <Image src={dark} alt="Dark Mavericks shelf under dark icons, with white app names" />
+    <Image src={glassy} alt="Glassy Mavericks shelf under Clear icons, with white app names" />
+    <Image src={tinted} alt="Glassy Mavericks shelf with orange edges under orange tinted icons" />
+    <figcaption>
+      The dark shelf, the glassy one with Clear icons, and the glassy one with tinted icons, in the
+      iOS 27.0 simulator.
+    </figcaption>
+  </figure>
+  <h2>App names in the Dock</h2>
+  <p>
+    Each style has its own switch for app names: <strong>Mavericks Dock Labels</strong> and{' '}
+    <strong>iOS 6 Dock Labels</strong>. The names use the same font as your other icons.{' '}
+    <strong>iOS 6 Font for All Icons</strong> puts bold Helvetica Neue on every app name: on the
+    Home Screen, in folders, in App Library, and in the Dock.
+  </p>
+  <figure>
+    <Image src={labels} alt="Pale Mavericks shelf with black app names and two running lights" />
+    <figcaption>App names on the pale Mavericks shelf, in the iOS 27.0 simulator.</figcaption>
   </figure>
   <h2>When a banner arrives</h2>
   <p>
@@ -66,15 +97,16 @@ const source = 'https://apt.benjweaver.dev/'
   <h2>Install and configure</h2>
   <p>
     Add <a href={source}>apt.benjweaver.dev</a> in Sileo or Zebra, install Mavericks Dock, and
-    respring. Open <strong>Settings → Mavericks Dock</strong> to change the style, reflections, and
-    bounces. Turn off the main switch to restore the system Dock.
+    respring. Open <strong>Settings → Mavericks Dock</strong> to change the style, app names,
+    reflections, and bounces. Turn off the main switch to restore the system Dock.
   </p>
   <p>
     This build requires a standard rootless bootstrap, Substrate-compatible hooks, and
-    PreferenceLoader. The Dock’s appearance was checked on an iPhone XS Max running iOS 18.7 with
-    ElleKit and Graviboard 0.1.1 installed. UIKit fixtures on iOS 17 and 27 exercised 24 moving
-    icons. Live banner delivery and Graviboard motion still need separate checks. Other versions,
-    including iOS 26 and 27, and floating iPad Docks are experimental.
+    PreferenceLoader. The dark, glassy, and tinted options in 1.1.0 were tried on a jailbroken
+    iPhone 11 running an iOS 27.4 beta, and checked with every icon style in the iOS 27.0 simulator.
+    Earlier versions were checked on an iPhone XS Max running iOS 18.7 with ElleKit and Graviboard
+    installed. Live banner delivery and Graviboard motion still need separate checks. The floating
+    iPad Dock was only checked in the simulator, so iPad support is experimental.
   </p>
 </ProjectLayout>
 

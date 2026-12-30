@@ -28,6 +28,10 @@ cp Artwork/icon.png "$SITE_ROOT/src/assets/projects/mavericks-dock.png"
 cp Site/mavericks.png "$SITE_ROOT/src/assets/projects/mavericks-dock-glass.png"
 cp Site/classic.png "$SITE_ROOT/src/assets/projects/mavericks-dock-classic.png"
 cp Site/unlabeled.png "$SITE_ROOT/src/assets/projects/mavericks-dock-unlabeled.png"
+cp Site/dark.png "$SITE_ROOT/src/assets/projects/mavericks-dock-dark.png"
+cp Site/glassy.png "$SITE_ROOT/src/assets/projects/mavericks-dock-glassy.png"
+cp Site/tinted.png "$SITE_ROOT/src/assets/projects/mavericks-dock-tinted.png"
+cp Site/labels.png "$SITE_ROOT/src/assets/projects/mavericks-dock-labels.png"
 cd "$SITE_ROOT"
 python3 - <<'PY'
 from pathlib import Path
