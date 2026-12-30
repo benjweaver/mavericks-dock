@@ -21,6 +21,11 @@ Or open `mavericks-dock.js` in Cyanide's QuickLoader.
 - **Dark Mavericks Shelf** makes the pale glass dark. With **Dark Only in Dark
   Mode** on as well, the shelf follows the system, also while Cyanide is closed.
   The iOS 6 shelf is always dark.
+- **Dark Only with Dark Icons** follows the look of your icons instead of the
+  system, if both are on.
+- **Glassy Mavericks Shelf** makes the shelf see-through, before dark or pale. It
+  takes the color of tinted icons. With **Glassy Only with Glass Icons**, it shows
+  only while your icons are Clear or Tinted.
 - Each style has its own switch for app names in the Dock. **iOS 6 Font for All
   Icons** changes the names everywhere: Home Screen, folders, App Library, and
   Dock. Apply again after changing the system's text size.

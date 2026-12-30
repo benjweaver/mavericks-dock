@@ -4,6 +4,7 @@
 #import <objc/runtime.h>
 
 @interface NSObject (MDSpringBoard)
++ (id)sharedInstance;
 - (UIView *)backgroundView;
 - (UIView *)mainPlatterView;
 - (UIView *)shadowView;
@@ -27,6 +28,11 @@
 - (BOOL)isEditing;
 - (BOOL)isDragging;
 - (BOOL)isShowingContextMenu;
+- (id)iconManager;
+- (id)iconImageAppearance;
+- (BOOL)isDark;
+- (BOOL)hasGlass;
+- (UIColor *)tintColor;
 @end
 
 static NSHashTable<UIView *> *docks;
@@ -34,7 +40,7 @@ static NSMapTable<UIView *, UIView *> *owners;
 // Only source views seen entering a Graviboard stage are tracked. Neither
 // the stage nor the source icons should be kept alive by this lookup.
 static NSMapTable<UIView *, UIView *> *pageSprites;
-static BOOL enabled, classic, dark, darkModeOnly, showLabels, mavericksLabels, classicFont, reflections, bounce, restoringGlass;
+static BOOL enabled, classic, dark, darkModeOnly, darkIconsOnly, glassy, glassIconsOnly, showLabels, mavericksLabels, classicFont, reflections, bounce, restoringGlass;
 static char shelfKey, pendingKey;
 static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 
@@ -71,12 +77,37 @@ static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 @property(nonatomic) id savedBackground;
 @property(nonatomic) UIColor *savedBackgroundColor;
 @property(nonatomic, copy) NSArray<UIView *> *icons;
+@property(nonatomic) MDStyle style;
+@property(nonatomic) UIColor *glassTint;
+- (void)updateStyle;
 @end
+
+// What the Home Screen's icons look like now: light, dark, clear, or tinted.
+// Nil before iOS 18, where icons have one look.
+static id iconAppearance(void) {
+    Class controllerClass = NSClassFromString(@"SBIconController");
+    id controller = [controllerClass respondsToSelector:@selector(sharedInstance)] ? [controllerClass sharedInstance] : nil;
+    id manager = [controller respondsToSelector:@selector(iconManager)] ? [controller iconManager] : nil;
+    return [manager respondsToSelector:@selector(iconImageAppearance)] ? [manager iconImageAppearance] : nil;
+}
 
 static MDStyle shelfStyle(UITraitCollection *traits) {
     if (classic) return MDStyleClassic;
+    id icons = iconAppearance();
+    if (glassy && (!glassIconsOnly || ([icons respondsToSelector:@selector(hasGlass)] && [icons hasGlass]))) return MDStyleGlassy;
     BOOL night = traits.userInterfaceStyle == UIUserInterfaceStyleDark;
-    return dark && (!darkModeOnly || night) ? MDStyleDarkMavericks : MDStyleMavericks;
+    if (darkIconsOnly && [icons respondsToSelector:@selector(isDark)]) night = [icons isDark];
+    return dark && (night || !(darkModeOnly || darkIconsOnly)) ? MDStyleDarkMavericks : MDStyleMavericks;
+}
+
+// A glassy shelf takes the color of tinted icons.
+static UIColor *shelfTint(MDStyle style) {
+    if (style != MDStyleGlassy) return nil;
+    id icons = iconAppearance();
+    if (![icons respondsToSelector:@selector(hasGlass)] || ![icons hasGlass] ||
+        ![icons respondsToSelector:@selector(tintColor)]) return nil;
+    UIColor *tint = [icons tintColor];
+    return [tint isKindOfClass:UIColor.class] ? tint : nil;
 }
 
 // White with a shadow on dark glass, plain black on the pale one.
@@ -87,14 +118,45 @@ static void colorLabel(UILabel *label, MDStyle style) {
 }
 
 @implementation MDShelf
+- (instancetype)initWithFrame:(CGRect)frame {
+    self = [super initWithFrame:frame];
+    // UIKit doesn't report SpringBoard's own trait to traitCollectionDidChange:.
+    Class iconStyle = NSClassFromString(@"SBSUITraitHomeScreenIconStyle");
+    if (@available(iOS 17.0, *)) {
+        if (self && iconStyle) [self registerForTraitChanges:@[iconStyle] withAction:@selector(iconStyleDidChange)];
+    }
+    return self;
+}
 - (void)drawRect:(CGRect)rect {
     (void)rect;
-    MDGlass(UIGraphicsGetCurrentContext(), self.bounds, shelfStyle(self.traitCollection));
+    MDGlass(UIGraphicsGetCurrentContext(), self.bounds, self.style);
+    CGFloat red, green, blue;
+    if ([self.glassTint getRed:&red green:&green blue:&blue alpha:NULL]) {
+        MDGlassTint(UIGraphicsGetCurrentContext(), self.bounds, red, green, blue);
+    }
 }
 - (void)traitCollectionDidChange:(UITraitCollection *)previous {
     [super traitCollectionDidChange:previous];
+    [self updateStyle];
+    // The icons can follow the system too, but a moment later than this view.
+    [self iconStyleDidChange];
+}
+- (void)iconStyleDidChange {
+    __weak MDShelf *shelf = self;
+    dispatch_async(dispatch_get_main_queue(), ^{ [shelf updateStyle]; });
+    // The reflections are pictures of the icons, which fade to their new look and
+    // can still be loading it. So take new ones when that should be over, twice.
+    for (NSNumber *delay in @[@.6,@2]) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay.doubleValue * NSEC_PER_SEC)),
+            dispatch_get_main_queue(), ^{ MDLayout(shelf.superview); });
+    }
+}
+- (void)updateStyle {
     MDStyle style = shelfStyle(self.traitCollection);
-    if (previous && shelfStyle(previous) == style) return;
+    UIColor *tint = shelfTint(style);
+    if (style == self.style && (tint == self.glassTint || [tint isEqual:self.glassTint])) return;
+    self.style = style;
+    self.glassTint = tint;
     [self setNeedsDisplay];
     for (MDReflection *strip in self.subviews) colorLabel(strip.label, style);
 }
@@ -330,8 +392,22 @@ static UILabel *newLabel(UIView *icon, MDShelf *shelf, CGRect rect, CGFloat dept
     label.baselineAdjustment = UIBaselineAdjustmentAlignCenters;
     label.backgroundColor = UIColor.clearColor;
     label.shadowOffset = CGSizeMake(0,1);
-    colorLabel(label,shelfStyle(shelf.traitCollection));
+    colorLabel(label,shelf.style);
     return label;
+}
+
+// Clear and tinted icons are live glass. Their own snapshot holds the glass's raw
+// data, in the wrong colors, so this one comes from the screen.
+static UIImage *glassSnapshot(UIView *icon) {
+    id look = iconAppearance();
+    if (![look respondsToSelector:@selector(hasGlass)] || ![look hasGlass]) return nil;
+    UIView *source = [icon respondsToSelector:@selector(_iconImageView)] ? [icon _iconImageView] : nil;
+    if (![source isKindOfClass:UIView.class] || !source.window || CGRectIsEmpty(source.bounds)) return nil;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithBounds:source.bounds];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        (void)context;
+        [source drawViewHierarchyInRect:source.bounds afterScreenUpdates:NO];
+    }];
 }
 
 static void reflectIcon(UIView *icon, MDShelf *shelf, CGRect rect, UIView *pageSprite) {
@@ -342,7 +418,8 @@ static void reflectIcon(UIView *icon, MDShelf *shelf, CGRect rect, UIView *pageS
     strip.source = icon;
     strip.fromPage = pageSprite != nil;
     if (reflections) {
-        UIImage *image = [icon respondsToSelector:@selector(iconImageSnapshot)] ? [icon iconImageSnapshot] : nil;
+        UIImage *image = glassSnapshot(icon);
+        if (!image && [icon respondsToSelector:@selector(iconImageSnapshot)]) image = [icon iconImageSnapshot];
         if (![image isKindOfClass:UIImage.class]) {
             UIView *content = [icon respondsToSelector:@selector(_iconImageView)] ? [icon _iconImageView] : nil;
             // The App Library tile is a stack of small icons without a single image view.
@@ -357,8 +434,8 @@ static void reflectIcon(UIView *icon, MDShelf *shelf, CGRect rect, UIView *pageS
             }
         }
         if ([image isKindOfClass:UIImage.class]) {
-            UIView *glass = [[UIView alloc] initWithFrame:CGRectMake(0,0,strip.bounds.size.width,depth)];
             UIImageView *mirror = [[UIImageView alloc] initWithImage:image];
+            UIView *glass = [[UIView alloc] initWithFrame:CGRectMake(0,0,strip.bounds.size.width,depth)];
             mirror.frame = (CGRect){{rect.origin.x,0},rect.size};
             strip.mirror = mirror;
             mirror.transform = CGAffineTransformMakeScale(1,-1);
@@ -512,6 +589,8 @@ static void render(UIView *dock) {
     if (!bounce) for (UIView *icon in icons) [icon.layer removeAnimationForKey:animationKey];
     CGFloat margin = classic || floating ? 0 : MAX(0, MIN(8, (bounds.size.width-row.size.width)/2 - 12));
     shelf.frame = CGRectMake(bounds.origin.x+margin,top,bounds.size.width-2*margin,height);
+    shelf.style = shelfStyle(shelf.traitCollection);
+    shelf.glassTint = shelfTint(shelf.style);
     [shelf setNeedsDisplay];
     for (UIView *child in shelf.subviews) [child removeFromSuperview];
     for (UIView *icon in icons) reflectIcon(icon,shelf,imageRect(icon,shelf),nil);
@@ -561,6 +640,9 @@ void MDRefresh(void) {
     classic = setting(CFSTR("Classic"),NO);
     dark = setting(CFSTR("DarkMavericks"),NO);
     darkModeOnly = setting(CFSTR("DarkModeOnly"),NO);
+    darkIconsOnly = setting(CFSTR("DarkIconsOnly"),NO);
+    glassy = setting(CFSTR("GlassyMavericks"),NO);
+    glassIconsOnly = setting(CFSTR("GlassIconsOnly"),NO);
     showLabels = setting(CFSTR("ShowLabels"),YES);
     mavericksLabels = setting(CFSTR("MavericksLabels"),NO);
     BOOL hadFont = classicFont;

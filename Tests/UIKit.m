@@ -30,6 +30,22 @@
 - (void)setAlpha:(CGFloat)alpha { [super setAlpha:alpha]; MDAlphaChanged(self); }
 @end
 
+// The look of the Home Screen's icons, as SpringBoard has it.
+@interface SBIconController : NSObject
+@property(nonatomic, getter=isDark) BOOL dark;
+@property(nonatomic) BOOL hasGlass;
+@property(nonatomic) UIColor *tintColor;
+@end
+@implementation SBIconController
++ (id)sharedInstance {
+    static SBIconController *controller;
+    if (!controller) controller = [SBIconController new];
+    return controller;
+}
+- (id)iconManager { return self; }
+- (id)iconImageAppearance { return self; }
+@end
+
 @interface DockFixture : UIView
 @property(nonatomic) UIView *backgroundView;
 @end
@@ -319,7 +335,7 @@ static void testFloatingDock(UIView *root) {
         }
         // Mavericks names sit beside the lights, black on pale glass and white on
         // dark, and follow the system only when asked to.
-        classic = NO;
+        classic = darkIconsOnly = glassy = glassIconsOnly = NO;
         mavericksLabels = YES;
         for (int option=0;option<4;option++) {
             dark = option & 1;
@@ -337,6 +353,31 @@ static void testFloatingDock(UIView *root) {
                 }
             }
         }
+        // Dark icons can count instead of the system, and glass icons before both.
+        SBIconController *look = [SBIconController sharedInstance];
+        darkModeOnly = YES;
+        glassIconsOnly = YES;
+        for (int option=0;option<32;option++) {
+            dark = option & 1;
+            darkIconsOnly = option & 2;
+            glassy = option & 4;
+            look.dark = option & 8;
+            look.hasGlass = option & 16;
+            look.tintColor = look.hasGlass && look.dark ? UIColor.orangeColor : nil;
+            BOOL night = darkIconsOnly ? look.dark : root.window.overrideUserInterfaceStyle == UIUserInterfaceStyleDark;
+            MDStyle expected = glassy && look.hasGlass ? MDStyleGlassy : dark && night ? MDStyleDarkMavericks : MDStyleMavericks;
+            [shelf updateStyle];
+            assert(shelf.style == expected);
+            assert(shelf.glassTint == (expected == MDStyleGlassy ? look.tintColor : nil));
+            for (MDReflection *entry in shelf.subviews) {
+                assert([entry.label.textColor isEqual:expected == MDStyleMavericks ? UIColor.blackColor : UIColor.whiteColor]);
+            }
+        }
+        glassIconsOnly = NO;
+        look.hasGlass = look.dark = NO;
+        look.tintColor = nil;
+        assert(shelfStyle(shelf.traitCollection) == MDStyleGlassy);
+        darkIconsOnly = glassy = NO;
         classic = YES;
         assert(shelfStyle(shelf.traitCollection) == MDStyleClassic);
         root.window.overrideUserInterfaceStyle = UIUserInterfaceStyleUnspecified;

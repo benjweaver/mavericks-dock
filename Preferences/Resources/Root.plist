@@ -12,7 +12,7 @@
 			<key>label</key>
 			<string>Appearance</string>
 			<key>footerText</key>
-			<string>Mavericks uses frosted glass and running app lights. Its glass can be dark, always or only while the system is in dark mode. The iOS 6 style is always dark. Each style has its own switch for app names in the Dock. The iOS 6 font changes the app names on the Home Screen, in folders, in App Library, and in the Dock. Changes apply when you return Home.</string>
+			<string>Mavericks uses frosted glass and running app lights. Its glass can be dark: always, in dark mode, or with dark icons, which count before the system’s mode. It can also be glassy: always, or only while your icons are Clear or Tinted, whose color it takes. Glassy goes before dark. The iOS 6 style is always dark. Each style has its own switch for app names in the Dock. The iOS 6 font changes the app names on the Home Screen, in folders, in App Library, and in the Dock. Changes apply when you return Home.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -63,6 +63,48 @@
 			<string>Dark Only in Dark Mode</string>
 			<key>key</key>
 			<string>DarkModeOnly</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<false/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Dark Only with Dark Icons</string>
+			<key>key</key>
+			<string>DarkIconsOnly</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<false/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Glassy Mavericks Shelf</string>
+			<key>key</key>
+			<string>GlassyMavericks</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<false/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Glassy Only with Glass Icons</string>
+			<key>key</key>
+			<string>GlassIconsOnly</string>
 			<key>defaults</key>
 			<string>dev.benjweaver.mavericksdock.preferences</string>
 			<key>default</key>

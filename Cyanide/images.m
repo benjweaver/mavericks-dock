@@ -38,16 +38,21 @@ int main(void) {
     @autoreleasepool {
         // The slanted ends of a 400-point shelf, side by side. Between them the
         // glass is the same all the way, so the script stretches the middle.
-        void (^ends)(CGContextRef, MDStyle) = ^(CGContextRef c, MDStyle style) {
+        void (^ends)(CGContextRef, MDStyle, bool) = ^(CGContextRef c, MDStyle style, bool onlyTint) {
             for (int end = 0; end < 2; end++) {
                 CGContextSaveGState(c);
                 CGContextClipToRect(c, CGRectMake(end * 36, 0, 36, 56));
-                MDGlass(c, CGRectMake(end * (72 - 400), 0, 400, 56), style);
+                CGRect shelf = CGRectMake(end * (72 - 400), 0, 400, 56);
+                if (onlyTint) MDGlassTint(c, shelf, 0, 0, 0);
+                else MDGlass(c, shelf, style);
                 CGContextRestoreGState(c);
             }
         };
-        print("mavericks", CGSizeMake(72, 56), ^(CGContextRef c) { ends(c, MDStyleMavericks); });
-        print("darkMavericks", CGSizeMake(72, 56), ^(CGContextRef c) { ends(c, MDStyleDarkMavericks); });
+        print("mavericks", CGSizeMake(72, 56), ^(CGContextRef c) { ends(c, MDStyleMavericks, false); });
+        print("darkMavericks", CGSizeMake(72, 56), ^(CGContextRef c) { ends(c, MDStyleDarkMavericks, false); });
+        print("glassyMavericks", CGSizeMake(72, 56), ^(CGContextRef c) { ends(c, MDStyleGlassy, false); });
+        // Only its transparency counts: the script gives it the color.
+        print("glassTint", CGSizeMake(72, 56), ^(CGContextRef c) { ends(c, MDStyleGlassy, true); });
         // The glare crosses the whole shelf, so this one is stretched whole.
         print("classic", CGSizeMake(400, 50), ^(CGContextRef c) { MDGlass(c, CGRectMake(0, 0, 400, 50), MDStyleClassic); });
         void (^fade)(CGContextRef, CGFloat) = ^(CGContextRef c, CGFloat strength) {
@@ -58,8 +63,6 @@ int main(void) {
             CGGradientRelease(gradient);
             CGColorSpaceRelease(space);
         };
-        print("opaque", CGSizeMake(1, 1), ^(CGContextRef c) { CGContextFillRect(c, CGRectMake(0, 0, 1, 1)); });
-        print("clear", CGSizeMake(1, 1), ^(CGContextRef c) { (void)c; });
         print("mavericksFade", CGSizeMake(1, 20), ^(CGContextRef c) { fade(c, .32); });
         print("classicFade", CGSizeMake(1, 20), ^(CGContextRef c) { fade(c, .24); });
     }
