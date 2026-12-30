@@ -138,7 +138,7 @@ static void testFloatingDock(UIView *root) {
     [old addSubview:legacy.backgroundView];
     addDockList(legacy,364,@"Mail");
     classic = NO;
-    enabled = reflections = showLabels = YES;
+    enabled = reflections = lights = showLabels = YES;
     MDShelf *shelf = checkFloatingShelf(legacy);
     assert(shelf.icons.count == 1);
     assert(old.hidden || (legacy.backgroundView.hidden && old.shadowView.hidden));
@@ -181,7 +181,7 @@ static void testFloatingDock(UIView *root) {
         for (MDReflection *strip in shelf.subviews) {
             assert(strip.mirror.image);
             if (strip.source != library) {
-                assert((strip.label != nil) == classic && (strip.light != nil) == !classic);
+                assert((strip.label != nil) == classic && strip.light);
             }
         }
     }
@@ -257,8 +257,27 @@ static CGPoint lightCenter(MDShelf *shelf, NSUInteger index) {
     return [strip.light.superview convertPoint:strip.light.center toView:shelf];
 }
 
+// Each shelf has its own switch. Only the one of the iOS 6 shelf starts off.
+static void testLightSwitches(void) {
+    CFStringRef keys[] = {CFSTR("Classic"),CFSTR("MavericksLights"),CFSTR("ClassicLights")};
+    for (int i=0;i<3;i++) CFPreferencesSetAppValue(keys[i],NULL,MDDomain);
+    MDRefresh();
+    assert(!classic && lights);
+    CFPreferencesSetAppValue(keys[1],kCFBooleanFalse,MDDomain);
+    MDRefresh();
+    assert(!classic && !lights);
+    CFPreferencesSetAppValue(keys[0],kCFBooleanTrue,MDDomain);
+    MDRefresh();
+    assert(classic && !lights);
+    CFPreferencesSetAppValue(keys[2],kCFBooleanTrue,MDDomain);
+    MDRefresh();
+    assert(classic && lights);
+    for (int i=0;i<3;i++) CFPreferencesSetAppValue(keys[i],NULL,MDDomain);
+    CFPreferencesAppSynchronize(MDDomain);
+}
+
 static void testPlaces(UIView *root) {
-    enabled = reflections = bounce = mavericksLabels = YES;
+    enabled = reflections = lights = bounce = mavericksLabels = YES;
     classic = NO;
     // At the side: a panel around the icons, lights at the outer edge, no names or
     // reflections, and jumps away from that edge.
@@ -269,6 +288,12 @@ static void testPlaces(UIView *root) {
         assert(shelf.flat && shelf.side && shelf.onLeft == left && dock.backgroundView.hidden);
         assert(CGRectEqualToRect(shelf.frame,CGRectMake(2,88,84,244)) && shelf.subviews.count == 3);
         for (MDReflection *strip in shelf.subviews) assert(!strip.mirror && !strip.label && strip.light);
+        assert(CGPointEqualToPoint(lightCenter(shelf,1),CGPointMake(left ? 3 : 81,122)));
+        lights = NO;
+        render(dock);
+        assert(shelf.flat && shelf.superview && !shelf.subviews.count);
+        lights = YES;
+        render(dock);
         assert(CGPointEqualToPoint(lightCenter(shelf,1),CGPointMake(left ? 3 : 81,122)));
         [docks addObject:dock];
         MDBanner(@"App 1");
@@ -358,13 +383,13 @@ static void testPlaces(UIView *root) {
     [docks addObject:dock];
     for (int style=0;style<2;style++) {
         classic = style;
-        enabled = bounce = reflections = YES;
+        enabled = bounce = reflections = lights = YES;
         render(dock);
         MDShelf *shelf = objc_getAssociatedObject(dock,&shelfKey);
         assert(dock.backgroundView.hidden && shelf.icons.count==4 && !shelf.userInteractionEnabled);
         MDReflection *strip = shelf.subviews.firstObject;
         SBIconView *icon = (SBIconView *)shelf.icons.firstObject;
-        assert(strip.mirror && (classic ? strip.label && !strip.light : strip.light && !strip.light.hidden && !strip.label));
+        assert(strip.mirror && strip.light && !strip.light.hidden && (strip.label != nil) == classic);
         if (classic) {
             assert([strip.label.text isEqualToString:@"Chat"]);
             icon.localizedTitle = @"  Cámara  ";
@@ -414,12 +439,12 @@ static void testPlaces(UIView *root) {
         showLabels = NO;
         render(dock);
         for (MDReflection *entry in shelf.subviews) {
-            assert(entry.mirror && !entry.label && (entry.light != nil) == !classic);
+            assert(entry.mirror && !entry.label && entry.light);
         }
         classic = !style;
         render(dock);
         for (MDReflection *entry in shelf.subviews) {
-            assert(entry.mirror && !entry.label && (entry.light != nil) == !classic);
+            assert(entry.mirror && !entry.label && entry.light);
         }
         // Mavericks names sit beside the lights, black on pale glass and white on
         // dark, and follow the system only when asked to.
@@ -567,7 +592,13 @@ static void testPlaces(UIView *root) {
         reflections = bounce = NO;
         render(dock);
         strip = shelf.subviews.firstObject;
-        assert(!strip.mirror && (classic ? strip.label != nil : strip.light != nil));
+        assert(!strip.mirror && strip.light && (strip.label != nil) == classic);
+        // At the front edge of either shelf.
+        assert(fabs(CGRectGetMaxY([strip.light convertRect:strip.light.bounds toView:shelf]) - CGRectGetMaxY(shelf.bounds)) < .001);
+        lights = NO;
+        render(dock);
+        strip = shelf.subviews.firstObject;
+        assert(!strip.light && (strip.label != nil) == classic);
         MDBanner(@"Chat");
         assert(![icon.layer animationForKey:animationKey]);
         enabled = NO;
@@ -591,7 +622,7 @@ static void testPlaces(UIView *root) {
         [glassDock.backgroundView addSubview:v];
     }
     [docks addObject:glassDock];
-    enabled = reflections = bounce = YES;
+    enabled = reflections = lights = bounce = YES;
     classic = NO;
     render(glassDock);
     MDShelf *glassShelf = objc_getAssociatedObject(glassDock,&shelfKey);
@@ -610,6 +641,7 @@ static void testPlaces(UIView *root) {
     assert(glassDock.applyGlassCount == beforeApply + 2);
     testFloatingDock(root);
     testPlaces(root);
+    testLightSwitches();
     puts("PASS UIKit side Docks, several rows and columns, cramped Docks, localized labels, spacing, native fallback, shelf, iOS 26/27 glass container, floating iPad Docks, banner matching, 20 page icons, Graviboard handoff, rotation, fade, restore, and toggles");
     fflush(stdout);
     exit(0);

@@ -7,6 +7,7 @@
 - A Dock at the side of the screen, as on a foldable iPhone, gets a flat glass panel like the one of a side Dock in OS X Mavericks. Its running lights are at the outer edge, and icons bounce toward the middle of the screen.
 - A Dock with several rows or columns of icons keeps its shelf. The shelf is under the lowest row, which has the reflections and names; the other rows have running lights.
 - A Dock without room below its icons gets the panel instead of no shelf.
+- **Mavericks Running Lights** turns the lights of the Mavericks shelf off, and **iOS 6 Running Lights** adds them to the iOS 6 shelf.
 
 ### Fixed
 

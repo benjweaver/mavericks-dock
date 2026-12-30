@@ -23,9 +23,9 @@ Mavericks Shelf** makes the pale glass dark, and **Dark Only in Dark Mode** lets
 it follow the system. **Dark Only with Dark Icons** follows your icons instead.
 **Glassy Mavericks Shelf** is see-through and takes the color of tinted icons;
 **Glassy Only with Glass Icons** keeps it for Clear and Tinted icons. **iOS 6
-Font for All Icons** changes the names everywhere.
-Changes apply when you return Home. Disable the main switch to restore the original
-background. To remove the tweak, uninstall Mavericks Dock and respring.
+Font for All Icons** changes the names everywhere. Each shelf has its own switch
+for running lights, which is off for iOS 6. Changes apply when you return Home.
+Disable the main switch to restore the original background. To remove the tweak, uninstall Mavericks Dock and respring.
 If SpringBoard cannot stay up, disable tweak injection using the jailbreak’s
 safe mode, remove dev.benjweaver.mavericksdock, and respring.
 

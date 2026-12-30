@@ -12,7 +12,7 @@
 			<key>label</key>
 			<string>Appearance</string>
 			<key>footerText</key>
-			<string>Mavericks uses frosted glass and running app lights. Its glass can be dark: always, in dark mode, or with dark icons, which count before the system’s mode. It can also be glassy: always, or only while your icons are Clear or Tinted, whose color it takes. Glassy goes before dark. The iOS 6 style is always dark. Each style has its own switch for app names in the Dock. The iOS 6 font changes the app names on the Home Screen, in folders, in App Library, and in the Dock. Changes apply when you return Home.</string>
+			<string>Mavericks uses frosted glass. Its glass can be dark: always, in dark mode, or with dark icons, which count before the system’s mode. It can also be glassy: always, or only while your icons are Clear or Tinted, whose color it takes. Glassy goes before dark. The iOS 6 style is always dark. Each style has its own switches for app names in the Dock and for a light at each running app. The iOS 6 font changes the app names on the Home Screen, in folders, in App Library, and in the Dock. Changes apply when you return Home.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -165,6 +165,34 @@
 			<string>dev.benjweaver.mavericksdock.preferences</string>
 			<key>default</key>
 			<true/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Mavericks Running Lights</string>
+			<key>key</key>
+			<string>MavericksLights</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>iOS 6 Running Lights</string>
+			<key>key</key>
+			<string>ClassicLights</string>
+			<key>defaults</key>
+			<string>dev.benjweaver.mavericksdock.preferences</string>
+			<key>default</key>
+			<false/>
 			<key>PostNotification</key>
 			<string>dev.benjweaver.mavericksdock.preferences/changed</string>
 		</dict>

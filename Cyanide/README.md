@@ -7,8 +7,9 @@ reflections, running lights, app names, and icons that bounce for banners. A Doc
 at the side of the screen gets a flat glass panel.
 
 Version 1.0.0 of the script was checked on an iPhone 14 Pro Max with iOS 27.0.1.
-This one was checked in the simulator only: iPhone with iOS 27.0, and iPad and a
-foldable iPhone with 27.3.
+This one was checked there too, before it had the switches for running lights,
+and in the simulator: iPhone with iOS 27.0, and iPad and a foldable iPhone with
+27.3.
 
 To install it, add this source in Cyanide's Sources tab, then install Mavericks
 Dock from it:
@@ -44,9 +45,10 @@ Or open `mavericks-dock.js` in Cyanide's QuickLoader.
   each other's place.
 - On iPad and on a foldable iPhone, turn off Cyanide's Hide Dock Background first.
   The script says so if it is on.
-- Cyanide stops a script after 15 seconds, and this one needs about 13 the first
-  time, or 14 with every option on. Leave **Tweak apply speed** on
-  Fastest: the slower settings wait after every message.
+- Each style also has its own switch for running lights. It is off for iOS 6.
+- Cyanide stops a script after 15 seconds. This one took 4.5 on the iPhone 14 Pro
+  Max with every option on. Leave **Tweak apply speed** on Fastest: the slower
+  settings wait after every message.
 
 The source is in [cyanide-source](https://github.com/benjweaver/cyanide-source).
 After changing the script, copy it there and raise its `version`.

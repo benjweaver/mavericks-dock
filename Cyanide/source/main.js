@@ -15,6 +15,8 @@
 // @param: switch | labels | iOS 6 Dock Labels | true
 // @param: switch | font | iOS 6 Font for All Icons | false
 // @param: switch | reflections | Icon Reflections | true
+// @param: switch | mavericksLights | Mavericks Running Lights | true
+// @param: switch | classicLights | iOS 6 Running Lights | false
 // @param: switch | bounces | Bounce on Banners | true
 //
 // To bring the Dock's own background back, switch "Show the Shelf" off and
@@ -179,7 +181,8 @@ function install() {
   const names = !!(classic ? labels : mavericksLabels) &&
     has("SBIconListView", "setIconViewConfigurationOptions:", "iconViewConfigurationOptions") &&
     screens.every(screen => hasLabels(screen.manager, place));
-  const lamps = !classic && has("SBApplicationIcon", "application") && has("SBApplication", "processState") &&
+  const lit = classic ? classicLights : mavericksLights;
+  const lamps = lit && has("SBApplicationIcon", "application") && has("SBApplication", "processState") &&
     has("SBApplicationProcessState", "isRunning");
   const bounce = bounces && hasBanners() && has("SBApplicationIcon", "applicationBundleID") &&
     has("SBIconView", "isEditing", "isDragging", "isShowingContextMenu");
@@ -219,7 +222,7 @@ function install() {
   if ((classic ? labels : mavericksLabels) && !names) log("This iOS version can't show the Dock's app labels.");
   if (font && !settings.font) log("This iOS version can't change the font of the app labels.");
   if (bounces && !bounce) log("This iOS version can't tell which app shows a banner.");
-  if (!classic && !lamps) log("This iOS version can't tell which apps are running.");
+  if (lit && !lamps) log("This iOS version can't tell which apps are running.");
 }
 
 let done = false;

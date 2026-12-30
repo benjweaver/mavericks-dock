@@ -44,7 +44,7 @@ static NSMapTable<UIView *, UIView *> *owners;
 // Only source views seen entering a Graviboard stage are tracked. Neither
 // the stage nor the source icons should be kept alive by this lookup.
 static NSMapTable<UIView *, UIView *> *pageSprites;
-static BOOL enabled, classic, dark, darkModeOnly, darkIconsOnly, glassy, glassIconsOnly, showLabels, mavericksLabels, classicFont, reflections, bounce, restoringGlass;
+static BOOL enabled, classic, dark, darkModeOnly, darkIconsOnly, glassy, glassIconsOnly, showLabels, mavericksLabels, classicFont, reflections, lights, bounce, restoringGlass;
 static char shelfKey, pendingKey;
 static NSString *const animationKey = @"dev.benjweaver.mavericksdock.bounce";
 
@@ -450,7 +450,7 @@ static void addLight(MDReflection *strip, CGRect frame) {
 // An icon on a panel, or above another row of icons, only has a light: at the
 // outer edge of a Dock at the side, and otherwise just below the icon.
 static void lightIcon(UIView *icon, MDShelf *shelf, CGRect rect) {
-    if (classic) return;
+    if (!lights) return;
     CGFloat x = CGRectGetMidX(rect), y = CGRectGetMaxY(rect)+4;
     if (shelf.side) {
         CGFloat width = shelf.bounds.size.width;
@@ -527,7 +527,7 @@ static void reflectIcon(UIView *icon, MDShelf *shelf, CGRect rect, UIView *pageS
         strip.label = newLabel(icon,shelf,rect,depth);
         if (strip.label) [strip addSubview:strip.label];
     }
-    if (!classic) addLight(strip,CGRectMake(x-5,depth,10,3));
+    if (lights) addLight(strip,CGRectMake(x-5,available-3,10,3));
     [shelf addSubview:strip];
     syncReflection(strip);
 }
@@ -720,6 +720,7 @@ void MDRefresh(void) {
     BOOL hadFont = classicFont;
     classicFont = enabled && setting(CFSTR("ClassicFont"),NO);
     reflections = setting(CFSTR("Reflections"),YES);
+    lights = classic ? setting(CFSTR("ClassicLights"),NO) : setting(CFSTR("MavericksLights"),YES);
     bounce = setting(CFSTR("Bounce"),YES);
     MDLayoutDocks();
     // Every icon draws its name again when the text size changes, on all pages.
