@@ -1,3 +1,27 @@
+## 1.1.0 - 2026-12-30
+
+### Added
+
+- **Dark Mavericks Shelf** makes the Mavericks glass dark. With **Dark Only in Dark Mode**, it is pale in light mode and dark in dark mode. With **Dark Only with Dark Icons**, it follows the look of your icons instead of the system.
+- **Glassy Mavericks Shelf** makes the shelf see-through. With tinted icons, it takes their color. With **Glassy Only with Glass Icons**, it shows while your icons are Clear or Tinted, and the dark or pale shelf shows otherwise.
+- **Mavericks Dock Labels** shows app names on the Mavericks shelf, beside the running lights: black on pale glass and white on dark or glassy.
+- **iOS 6 Font for All Icons** uses Helvetica Neue Bold for app names on the Home Screen, in folders, in App Library, and in the Dock.
+
+### Changed
+
+- App names in the Dock now use the same font and size as your other icons. For the bold names of earlier versions, turn on iOS 6 Font for All Icons.
+- **Show iOS 6 App Labels** is now called **iOS 6 Dock Labels**. Your setting is kept.
+
+### Fixed
+
+- On iOS 27, the system Dock background no longer comes back behind the shelf when the phone switches between light and dark mode.
+- Clear and tinted icons are reflected in their own colors, not in red.
+- Reflections change along with the icons when these turn light, dark, clear, or tinted.
+
+### Compatibility
+
+We checked the new options in the iOS 27.0 simulator, in light and dark mode and with every icon style. The glassy, tinted, and dark-icon options were also tried on a jailbroken iPhone 11 running iOS 27.4 beta. They haven't been tested on a jailbroken iPad.
+
 ## 1.0.2 - 2026-12-29
 
 ### Fixed

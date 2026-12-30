@@ -20,7 +20,10 @@ package from [GitHub Releases](https://github.com/benjweaver/mavericks-dock/rele
 Open **Settings → Mavericks Dock**. **Mavericks Dock Labels** and **iOS 6 Dock
 Labels** show app names on each shelf, independently of reflections. **Dark
 Mavericks Shelf** makes the pale glass dark, and **Dark Only in Dark Mode** lets
-it follow the system. **iOS 6 Font for All Icons** changes the names everywhere.
+it follow the system. **Dark Only with Dark Icons** follows your icons instead.
+**Glassy Mavericks Shelf** is see-through and takes the color of tinted icons;
+**Glassy Only with Glass Icons** keeps it for Clear and Tinted icons. **iOS 6
+Font for All Icons** changes the names everywhere.
 Changes apply when you return Home. Disable the main switch to restore the original
 background. To remove the tweak, uninstall Mavericks Dock and respring.
 If SpringBoard cannot stay up, disable tweak injection using the jailbreak’s
@@ -53,6 +56,9 @@ iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2 installed. UIKit fixtures on
 iOS 17 and 27 passed with 24 moving icons and iOS 26/27 Liquid Glass container
 handling. Live banner delivery and Graviboard motion still need separate
 confirmation.
+Ben also tested Mavericks Dock on an iPhone 11 running iOS 27.2.1 on
+2026-12-15 and reported that it worked. Individual style, banner, and
+Graviboard interaction results were not recorded.
 
 On iPad, the shelf follows the floating platter. SpringBoard keeps control of
 pinned and recent apps, App Library, and gestures. Both styles, rotation,

@@ -10,7 +10,7 @@
       "views": [
         {
           "class": "DepictionMarkdownView",
-          "markdown": "Choose a Dock in **Settings → Mavericks Dock**. The Mavericks shelf has frosted glass and a light under each running app. The iOS 6 shelf puts app names over dark glass. Turn off **Show iOS 6 App Labels** to keep the reflections without names. Both use the icons already on your Home Screen.\n\n- **Reflections** move with the icon during a bounce. With Graviboard 0.1.1, all moving app and folder icons on the current page reflect as they approach the glass, even when Include Dock Icons is off. Widgets are excluded.\n- **Bounce on Banners** gives the matching app three smaller and smaller hops. Reduce Motion disables the animation.\n- Change styles, turn off reflections or bounces, or restore the system Dock without another respring.\n\nThe tweak draws the shelf locally and reads only the banner’s app identifier. No downloads or telemetry.",
+          "markdown": "Choose a Dock in **Settings → Mavericks Dock**. The Mavericks shelf has frosted glass and a light under each running app. The iOS 6 shelf puts app names over dark glass. The Mavericks glass can also be dark or glassy: always, or to match dark mode or the style of your icons. Each style has its own switch for app names. Both use the icons already on your Home Screen.\n\n- **Reflections** move with the icon during a bounce. With Graviboard 0.1.1, all moving app and folder icons on the current page reflect as they approach the glass, even when Include Dock Icons is off. Widgets are excluded.\n- **Bounce on Banners** gives the matching app three smaller and smaller hops. Reduce Motion disables the animation.\n- **iOS 6 Font for All Icons** uses Helvetica Neue Bold for every app name, not just the ones in the Dock.\n- Change styles, turn off reflections or bounces, or restore the system Dock without another respring.\n\nThe tweak draws the shelf locally and reads only the banner’s app identifier. No downloads or telemetry.",
           "useSpacing": true
         },
         {
@@ -59,12 +59,12 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.0.2"
+          "text": "1.1.0"
         },
         {
           "class": "DepictionTableTextView",
           "title": "Released",
-          "text": "2026-12-29"
+          "text": "2026-12-30"
         },
         {
           "class": "DepictionTableTextView",
@@ -79,7 +79,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Tested on",
-          "text": "In the iPadOS 27.0 simulator, both styles worked in portrait and landscape, over an app, and with App Library. Disabling the tweak restored Liquid Glass. UIKit tests covered the older floating Dock layout. Previous iPhone checks included iOS 27.0 SpringBoard and an iPhone XS Max running iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2."
+          "text": "The options added in 1.1.0 were checked in the iOS 27.0 simulator, in light and dark mode and with every icon style, and the glassy, tinted, and dark-icon ones on an iPhone 11 running iOS 27.4 beta. In the iPadOS 27.0 simulator, both styles worked in portrait and landscape, over an app, and with App Library. Disabling the tweak restored Liquid Glass. UIKit tests covered the older floating Dock layout. Previous iPhone checks included iOS 27.0 SpringBoard and an iPhone XS Max running iOS 18.7 with ElleKit 1.2 and Graviboard 0.1.2."
         },
         {
           "class": "DepictionTableTextView",
@@ -94,7 +94,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Size",
-          "text": "424 KB installed"
+          "text": "444 KB installed"
         },
         {
           "class": "DepictionTableTextView",
@@ -104,7 +104,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Versions here",
-          "text": "1.0.2, 1.0.1, 1.0.0"
+          "text": "1.1.0, 1.0.2, 1.0.1, 1.0.0"
         },
         {
           "class": "DepictionSeparatorView"
@@ -139,6 +139,19 @@
       "tabname": "Changelog",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "1.1.0 · 2026-12-30",
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "### Added\n\n- **Dark Mavericks Shelf** makes the Mavericks glass dark. With **Dark Only in Dark Mode**, it is pale in light mode and dark in dark mode. With **Dark Only with Dark Icons**, it follows the look of your icons instead of the system.\n- **Glassy Mavericks Shelf** makes the shelf see-through. With tinted icons, it takes their color. With **Glassy Only with Glass Icons**, it shows while your icons are Clear or Tinted, and the dark or pale shelf shows otherwise.\n- **Mavericks Dock Labels** shows app names on the Mavericks shelf, beside the running lights: black on pale glass and white on dark or glassy.\n- **iOS 6 Font for All Icons** uses Helvetica Neue Bold for app names on the Home Screen, in folders, in App Library, and in the Dock.\n\n### Changed\n\n- App names in the Dock now use the same font and size as your other icons. For the bold names of earlier versions, turn on iOS 6 Font for All Icons.\n- **Show iOS 6 App Labels** is now called **iOS 6 Dock Labels**. Your setting is kept.\n\n### Fixed\n\n- On iOS 27, the system Dock background no longer comes back behind the shelf when the phone switches between light and dark mode.\n- Clear and tinted icons are reflected in their own colors, not in red.\n- Reflections change along with the icons when these turn light, dark, clear, or tinted.\n\n### Compatibility\n\nWe checked the new options in the iOS 27.0 simulator, in light and dark mode and with every icon style. The glassy, tinted, and dark-icon options were also tried on a jailbroken iPhone 11 running iOS 27.4 beta. They haven't been tested on a jailbroken iPad.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionHeaderView",
           "title": "1.0.2 · 2026-12-29",
